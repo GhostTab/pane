@@ -1,69 +1,128 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LandingMotion, LandingVisual } from "@/components/landing-visual";
+import { BrowserBar, Platform, Profile } from "@/components/profile";
+import { Action, Brand, Icon, Mark, type Glyph } from "@/components/ui";
+import { examples } from "@/lib/examples";
+import { themes } from "@/lib/pane";
+
+export const metadata: Metadata = {
+  title: { absolute: "Pane — A page for all your links" },
+  description: "Build a personal link-in-bio homepage for your work, socials, and community. Make it yours in Pane Studio, then share one URL.",
+  openGraph: {
+    title: "Pane — A page for all your links",
+    description: "Build a personal link-in-bio homepage, make it yours, and share one URL.",
+    type: "website",
+    images: [{ url: "/images/mika-cover.webp", alt: "Illustrated landscape on an artist’s Pane" }],
+  },
+};
+
+const steps = [
+  { title: "Set up your profile", icon: "user", copy: "Pick what you do and add your name, photo, and a short bio." },
+  { title: "Make it yours in Studio", icon: "palette", copy: "Add your links, try a theme, and see how the layout looks on a phone." },
+  { title: "Publish your page", icon: "upRight", copy: "Share your Pane wherever people find you. Update it anytime the links change." },
+] satisfies { title: string; icon: Glyph; copy: string }[];
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+  return <>
+    {/* Software | Pane black, white and cosmic blue, Instrument Sans + DM Mono, collage,
+        centered nav, tonal actions, initial mark, gradient mesh, spotlight, word close, column footer. */}
+    <header className="site-header nav nav--centre">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <div className="wrap site-header-inner">
+        <Brand className="nav__logo"/>
+        <nav aria-label="Main navigation" className="site-nav nav-centre">
+          <Link href="#examples" className="m-link m-link--bare">Examples</Link>
+          <Link href="#how-it-works" className="m-link m-link--bare">How it works</Link>
+          <Link href="/studio/demo" className="m-link m-link--bare">Studio</Link>
+        </nav>
+        <div className="site-actions nav__actions">
+          <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
+          <Action href="/start">Create your Pane</Action>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section className="hero hero--collage" data-enter="" aria-labelledby="hero-title">
+        <div className="wrap"><div className="grid hero-grid hero-text">
+          <div className="hero-copy hero__text">
+            <p className="hero-kicker"><span aria-hidden="true"/>YOUR LINK-IN-BIO SITE</p>
+            <h1 id="hero-title" data-enter-whole="">One page.<br/>All your links.</h1>
+            <p className="hero-description hero__lead">Put your work, socials, and community on a personal homepage. Choose from {Object.keys(themes).length} themes, then share one URL.</p>
+            <div className="hero-actions btn-row">
+              <Action href="/start" arrow>Create your Pane</Action>
+              <Link href="#examples" className="btn btn--secondary">See examples<Icon name="down" size={17}/></Link>
+            </div>
+          </div>
+          <LandingVisual/>
+        </div></div>
+      </section>
+
+      <section className="section gallery-section" id="examples" aria-labelledby="gallery-title">
+        <div className="wrap">
+          <div className="section-lead section-head grid">
+            <h2 id="gallery-title" data-reveal="heading">A page for what you do.</h2>
+            <p data-reveal="detail">Send viewers to your stream, take commissions, or put your latest projects in reach. See how three different pages do it.</p>
+          </div>
+          <div className="example-grid grid" data-visual="app">
+            {examples.map((pane) => <Link data-reveal="card" className={`example-card card example-card--${pane.theme}`} href={`/p/${pane.slug}`} key={pane.slug} aria-label={`See ${pane.name}’s ${pane.role.toLowerCase()} page`}>
+              <div className="example-scene panel">
+                <div className="app-frame example-window" data-visual="app" data-ui="profile"><BrowserBar slug={pane.slug}/><Profile pane={pane} compact/></div>
+              </div>
+              <div className="example-meta"><span>{pane.role}</span><Icon name="upRight" size={20}/></div>
+            </Link>)}
+          </div>
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      <section className="section workflow-section" id="how-it-works" aria-labelledby="workflow-title">
+        <div className="wrap">
+          <h2 id="workflow-title" data-reveal="heading">Build your page in Studio.</h2>
+          <div className="workflow-grid grid">
+            <div>
+              <ol className="workflow-steps">
+                {steps.map(({ title, copy, icon }) => <li key={title} data-reveal="detail">
+                  <span className="workflow-icon"><Icon name={icon} size={21}/></span>
+                  <div><h3>{title}</h3><p>{copy}</p></div>
+                </li>)}
+              </ol>
+              <Action href="/studio/demo" secondary arrow>Try Studio</Action>
+            </div>
+            <div className="workflow-stage" data-visual="app" data-ui="studio" data-reveal="panel">
+              <div className="app-frame workflow-window">
+                <div className="workflow-bar"><Mark size={15}/>Studio<span><i/>Live preview</span></div>
+                <div className="workflow-editor">
+                  <div className="workflow-mock-edit">
+                    <span>Links</span>
+                    {examples[1].links.map((link) => <div key={link.id}><Platform url={link.url} size={15}/><p>{link.title}</p></div>)}
+                    <span className="workflow-mock-add"><Icon name="plus" size={14}/>Add a link</span>
+                  </div>
+                  <div className="workflow-mock-preview"><Profile pane={examples[1]} compact/></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer className="site-footer footer closing">
+      <div className="wrap">
+        <div className="footer-close">
+          <h2 data-reveal="heading">Your links belong<br/>on your page.</h2>
+          <Action href="/start" arrow>Create your Pane</Action>
+        </div>
+        <div className="footer-bottom">
+          <Brand/>
+          <nav aria-label="Footer navigation">
+            <Link href="#examples" className="m-link m-link--bare">Examples</Link>
+            <Link href="/studio/demo" className="m-link m-link--bare">Studio</Link>
+            <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
+          </nav>
+        </div>
+      </div>
+    </footer>
+    <LandingMotion/>
+  </>;
 }
