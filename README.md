@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pane
 
-## Getting Started
+Pane is a link-in-bio website with guided setup, a live editor, and mobile-friendly published pages.
 
-First, run the development server:
+## Run locally
 
-```bash
+Use Node.js 22.17 or newer.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [Pane](http://localhost:3000/) or [try Studio](http://localhost:3000/studio/demo) without an account. Published pages use `/p/<handle>`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `PANE_SUPABASE_URL` and `PANE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to use Supabase Auth. Use email and password in the app. If email confirmation is enabled, confirm the account and sign in afterward.
 
-## Learn More
+For password reset emails, add your Pane origin followed by `/reset-password/confirm` to the allowed redirect URLs in Supabase Auth. Set `PANE_SITE_URL` to that origin in production.
 
-To learn more about Next.js, take a look at the following resources:
+For hosted profiles, apply [the Pane migration](supabase/migrations/20261206000000_pane.sql) using the project’s SQL Editor or the Supabase CLI, then set `PANE_STORAGE=supabase` and restart Pane. The migration separates private drafts from public snapshots and applies owner-scoped row-level security. It does not move existing SQLite drafts.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Pane defaults to SQLite profile storage, including when Supabase Auth is configured. Set `PANE_DB_PATH` to use a persistent volume, or leave it unset for `.pane/pane.sqlite`. Set `PANE_AUTH_PROVIDER=local` to test local accounts without contacting Supabase.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Run `npm run build` and `npm start` on a Node.js host behind HTTPS. Set `PANE_SITE_URL` to the public origin for social previews.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Example profiles are fictional. Their portraits and cover artwork were made for the demo. Font and platform-icon notices are in `public/fonts` and `public/icons`.
+# pane
