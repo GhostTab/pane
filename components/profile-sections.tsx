@@ -1,11 +1,10 @@
-import { linkUrl, youtubeVideoId, type PaneSection } from "@/lib/pane";
-import type { ReactNode } from "react";
+import { linkUrl, type PaneSection } from "@/lib/pane";
+import { IntegrationCard } from "./integration-card";
 import { SectionTrack } from "./section-track";
 
-export function ProfileSections({ sections, onEdit, platform }: {
+export function ProfileSections({ sections, onEdit }: {
   sections: PaneSection[];
   onEdit?: (section: string, item?: string) => void;
-  platform: (url: string) => ReactNode;
 }) {
   return <div className="profile-sections">
     {sections.filter((section) => !section.hidden).map((section) => {
@@ -15,15 +14,20 @@ export function ProfileSections({ sections, onEdit, platform }: {
         <SectionTrack label={section.title || "Collection"} controls={["row", "carousel", "slideshow"].includes(section.layout) && items.length > 1}>
           {items.map((item) => {
             const url = linkUrl(item.url);
-            const video = item.kind === "link" && youtubeVideoId(item.url);
-            const photo = item.kind === "image" ? linkUrl(item.image) : video ? `https://i.ytimg.com/vi/${video}/hqdefault.jpg` : "";
+            const photo = item.kind === "image" && linkUrl(item.image);
             const title = item.title || (onEdit ? "New item" : "");
+            if (item.kind === "link" || item.kind === "social") {
+              const card = <IntegrationCard item={item} onEdit={onEdit && (() => onEdit(section.id, item.id))}/>;
+              return section.layout === "accordion" && item.display !== "embed"
+                ? <details className="profile-block" key={item.id}><summary>{title || item.metadata?.title || "Details"}</summary>{card}</details>
+                : <div className="profile-integration-slot" key={item.id}>{card}</div>;
+            }
             const content = <>
               {photo && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img draggable={false} src={photo} alt="" loading="lazy" referrerPolicy="no-referrer"/>
               )}
-              <span className="profile-block-title">{(item.kind === "social" || item.kind === "link") && platform(item.url)} {title}</span>
+              <span className="profile-block-title">{title}</span>
               {item.body && <span className="profile-block-body">{item.body}</span>}
             </>;
             const linked = url && item.kind !== "text";

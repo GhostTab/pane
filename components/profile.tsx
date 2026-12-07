@@ -3,6 +3,8 @@ import Link from "next/link";
 import { linkKind, linkUrl, themes, youtubeVideoId, type Pane } from "@/lib/pane";
 import { Icon, Mark, ProfileImage, type Glyph } from "./ui";
 import { ProfileSections } from "./profile-sections";
+import { IntegrationCard } from "./integration-card";
+import { detectIntegration } from "@/lib/integrations";
 
 export function Platform({ url, fallback = "link", size = 18 }: { url: string; fallback?: Glyph; size?: number }) {
   const kind = linkKind(url);
@@ -54,8 +56,13 @@ export function Profile({ pane, compact = false, publicPage = false, onEdit, onE
           </div>}
         </header>
         </div>
-        {pane.sections ? <ProfileSections sections={pane.sections} onEdit={onEditSection} platform={(url) => <Platform url={url}/>}/> : <div className="profile-links">
+        {pane.sections ? <ProfileSections sections={pane.sections} onEdit={onEditSection}/> : <div className="profile-links">
           {links.map((link, index) => {
+            const detected = detectIntegration(link.url);
+            if (!compact && detected && !["website", "youtube"].includes(detected.platform) && (publicPage || onEditSection)) {
+              return <IntegrationCard key={link.id} item={{ ...link, kind: "link", body: "", image: "", hidden: false }}
+                onEdit={onEditSection && (() => onEditSection("original-links", link.id))}/>;
+            }
             const fallback = pane.role === "Artist" ? (["image", "mail", "shop"] as const)[index] : undefined;
             const video = classicBlack ? youtubeVideoId(link.url) : "";
             const title = link.title.trim() || link.url.trim() || "New link";

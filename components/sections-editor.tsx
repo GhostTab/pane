@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { linkUrl, newSection, sectionLayouts, type PaneItem, type PaneSection } from "@/lib/pane";
 import { Platform } from "./profile";
+import { IntegrationFields } from "./integration-fields";
 import { Icon, type Glyph } from "./ui";
 
 const makeId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -139,13 +140,14 @@ export function SectionsEditor({ sections, onChange, selected, selectedItem, onS
       <section className="content-detail-group">
         <h3>Content</h3>
         <label className="content-detail-field"><span>Title</span><input maxLength={70} value={item.title} onChange={(event) => edit({ title: event.target.value })}/></label>
-        {item.kind !== "text" && <label className="content-detail-field"><span>{item.kind === "image" ? "Destination URL (optional)" : "URL"}</span><input inputMode="url" spellCheck={false} autoCapitalize="none" maxLength={2048} value={item.url} onChange={(event) => edit({ url: event.target.value })}/></label>}
+        {item.kind === "image" && <label className="content-detail-field"><span>Destination URL (optional)</span><input inputMode="url" spellCheck={false} autoCapitalize="none" maxLength={2048} value={item.url} onChange={(event) => edit({ url: event.target.value })}/></label>}
         {item.kind === "image" && <label className="content-detail-field"><span>Image URL</span><input inputMode="url" maxLength={2048} value={item.image} onChange={(event) => edit({ image: event.target.value })}/></label>}
-        <label className="content-detail-field"><span>Description</span><textarea maxLength={800} rows={2} value={item.body} onChange={(event) => edit({ body: event.target.value })}/></label>
+        {(item.kind === "image" || item.kind === "text") && <label className="content-detail-field"><span>Description</span><textarea maxLength={800} rows={2} value={item.body} onChange={(event) => edit({ body: event.target.value })}/></label>}
+        {(item.kind === "link" || item.kind === "social") && <IntegrationFields item={item} onChange={edit}/>}
       </section>
       <section className="content-detail-group">
-        <h3>Display</h3>
-        <div className="content-type-options" aria-label="Content type">
+        <h3>Item type</h3>
+        <div className="content-type-options" role="group" aria-label="Content type">
           {([["link", "link", "Link"], ["social", "globe", "Social"], ["text", "edit", "Text"], ["image", "image", "Image"]] as const).map(([kind, icon, label]) =>
             <button key={kind} type="button" aria-pressed={kind === item.kind} onClick={() => edit({ kind })}><Icon name={icon} size={18}/>{label}</button>)}
         </div>
@@ -160,10 +162,22 @@ export function SectionsEditor({ sections, onChange, selected, selectedItem, onS
       <section className="content-detail-group">
         <h3>Collection</h3>
         <label className="content-detail-field"><span>Title</span><input maxLength={80} value={section.title} onChange={(event) => update({ title: event.target.value })}/></label>
-        <label className="content-detail-field"><span>Layout</span><select value={section.layout} onChange={(event) => update({ layout: event.target.value as PaneSection["layout"] })}>{sectionLayouts.map((layout) => <option key={layout}>{layout}</option>)}</select></label>
-        <label className="content-detail-field"><span>Spacing</span><select value={section.spacing} onChange={(event) => update({ spacing: event.target.value as PaneSection["spacing"] })}><option>compact</option><option>comfortable</option><option>roomy</option></select></label>
-        <label className="content-detail-field"><span>Style</span><select value={section.style} onChange={(event) => update({ style: event.target.value as PaneSection["style"] })}><option>plain</option><option>card</option><option>outline</option></select></label>
-        <label className="content-detail-field"><span>Hover effect</span><select value={section.interaction} onChange={(event) => update({ interaction: event.target.value as PaneSection["interaction"] })}><option>none</option><option>lift</option></select></label>
+        <fieldset className="collection-layout-field">
+          <legend>Layout</legend>
+          <div className="integration-display-options">
+            {sectionLayouts.map((layout) => <button key={layout} type="button" className="integration-display-option" data-mode={layout} aria-pressed={section.layout === layout} onClick={() => update({ layout })}>
+              <span className="integration-display-diagram" aria-hidden="true"><i/><b/><em/><i/></span>{layout}
+            </button>)}
+          </div>
+        </fieldset>
+        {([
+          ["spacing", "Spacing", ["compact", "comfortable", "roomy"]],
+          ["style", "Style", ["plain", "card", "outline"]],
+          ["interaction", "Hover effect", ["none", "lift"]],
+        ] as const).map(([key, label, values]) => <fieldset className="collection-layout-field" key={key}>
+          <legend>{label}</legend>
+          <div className="studio-setting-options">{values.map((value) => <button type="button" key={value} aria-pressed={section[key] === value} onClick={() => update({ [key]: value })}>{value}</button>)}</div>
+        </fieldset>)}
       </section>
       <section className="content-detail-group">
         <h3>Items</h3>

@@ -253,13 +253,21 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
             {tab === "Effects" && <StudioAppearance pane={pane} effects update={update}/>}
             {tab === "Settings" && <>
               <div className="studio-section-heading"><h2>Settings</h2></div>
-              <div className="field-stack">
+              <div className="field-stack studio-settings-fields">
                 <label>Username<input maxLength={32} autoCapitalize="none" spellCheck={false} value={settings.username ?? pane.slug} onChange={(event) => update({ settings: { ...settings, username: event.target.value } })}/></label>
                 <label>Address after publishing<input value={`/p/${settings.username ?? pane.slug}`} readOnly/></label>
                 <label>Custom domain<input value={customDomain || "No domain assigned"} readOnly/></label>
                 {!customDomain && <p>A domain can be assigned once it points to this Pane deployment.</p>}
                 {settings.username !== undefined && settings.username !== pane.slug && <p>Publishing this username changes your public link. The old address will stop working.</p>}
-                <label>Visibility<select value={settings.visibility} onChange={(event) => update({ settings: { ...settings, visibility: event.target.value as typeof settings.visibility } })}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></label>
+                <fieldset className="studio-visibility-field">
+                  <legend>Visibility</legend>
+                  <div className="content-type-options studio-visibility-options">
+                    {(["public", "unlisted", "private"] as const).map((visibility) => <button key={visibility} type="button"
+                      aria-pressed={settings.visibility === visibility} onClick={() => update({ settings: { ...settings, visibility } })}>
+                      <Icon name={visibility === "public" ? "globe" : visibility === "unlisted" ? "link" : "lock"} size={15}/>{visibility}
+                    </button>)}
+                  </div>
+                </fieldset>
                 <label>Search title<input maxLength={70} value={settings.seoTitle} onChange={(event) => update({ settings: { ...settings, seoTitle: event.target.value } })}/></label>
                 <label>Search description<textarea rows={3} maxLength={160} value={settings.seoDescription} onChange={(event) => update({ settings: { ...settings, seoDescription: event.target.value } })}/></label>
               </div>

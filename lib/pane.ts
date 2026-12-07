@@ -1,3 +1,5 @@
+import type { DisplayMode, LinkMetadata } from "./integrations";
+
 export const themes = {
   black: { name: "Black", colors: ["#000000", "#f7f7f7", "#424242"] },
   paper: { name: "Paper", colors: ["#faf0e4", "#30271f", "#fffaf2"] },
@@ -42,7 +44,10 @@ export type Role = keyof typeof roles;
 export type PaneLink = { id: string; title: string; url: string };
 export const sectionLayouts = ["list", "carousel", "grid", "bento", "row", "masonry", "featured", "slideshow", "accordion"] as const;
 export type SectionLayout = typeof sectionLayouts[number];
-export type PaneItem = PaneLink & { kind: "link" | "social" | "text" | "image"; body: string; image: string; hidden: boolean };
+export type PaneItem = PaneLink & {
+  kind: "link" | "social" | "text" | "image"; body: string; image: string; hidden: boolean;
+  display?: DisplayMode; metadata?: LinkMetadata; startAt?: number; artwork?: boolean; rounding?: "pill";
+};
 export const appearanceOptions = {
   font: ["default", "serif", "mono"],
   background: ["solid", "gradient", "grain"],
@@ -130,6 +135,10 @@ export function linkKind(raw: string) {
   if (host === "discord.com" || host === "discord.gg") return "discord";
   if (host === "github.com") return "github";
   if (host === "instagram.com") return "instagram";
+  if (host === "open.spotify.com") return "spotify";
+  if (host === "facebook.com" || host === "fb.watch" || host === "m.facebook.com") return "facebook";
+  if (host === "tiktok.com" || host === "vm.tiktok.com" || host === "vt.tiktok.com") return "tiktok";
+  if (host === "soundcloud.com" || host === "on.soundcloud.com") return "soundcloud";
   return "link";
 }
 

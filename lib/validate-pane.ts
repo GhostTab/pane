@@ -1,4 +1,5 @@
 import { appearanceOptions, headerLayouts, isSlug, layouts, linkUrl, roles, sectionLayouts, themes, type Appearance, type HeaderLayout, type Pane, type PaneLink, type PaneSection } from "./pane";
+import { detectIntegration, displayModes, type LinkMetadata } from "./integrations";
 
 function image(value: unknown) {
   return typeof value === "string" && value.length < 950_000 &&
@@ -6,6 +7,22 @@ function image(value: unknown) {
 }
 
 const bounded = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
+
+function metadata(value: unknown): LinkMetadata | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const source = value as Record<string, unknown>;
+  const result: LinkMetadata = {};
+  for (const [key, limit] of [["title", 140], ["description", 260], ["detail", 80], ["artist", 140], ["image", 2048], ["icon", 2048]] as const) {
+    const field = source[key];
+    if (!bounded(field, limit)) continue;
+    if (key === "image" || key === "icon") {
+      const url = linkUrl(field);
+      if (url.startsWith("https://")) result[key] = url;
+    } else result[key] = field;
+  }
+  if (source.unavailable === true) result.unavailable = true;
+  return Object.keys(result).length ? result : undefined;
+}
 
 function parseSections(value: unknown, draft: boolean): PaneSection[] | null {
   if (!Array.isArray(value) || value.length > 20) return null;
@@ -27,7 +44,15 @@ function parseSections(value: unknown, draft: boolean): PaneSection[] | null {
       if (!draft && !section.hidden && !item.hidden &&
         ((["link", "social"].includes(item.kind) && (!item.title.trim() || !linkUrl(item.url))) ||
           (item.kind === "image" && !linkUrl(item.image)))) return null;
-      items.push({ id: item.id, kind: item.kind, title: item.title, body: item.body, image: item.image, url: item.url, hidden: item.hidden });
+      const preview = metadata(item.metadata);
+      items.push({ id: item.id, kind: item.kind, title: item.title, body: item.body, image: item.image, url: item.url, hidden: item.hidden,
+        ...(displayModes.includes(item.display) &&
+          (item.display !== "artwork" || detectIntegration(item.url)?.platform === "spotify") && { display: item.display }),
+        ...(preview && { metadata: preview }),
+        ...(Number.isInteger(item.startAt) && item.startAt >= 0 && item.startAt <= 86400 && { startAt: item.startAt }),
+        ...(typeof item.artwork === "boolean" && { artwork: item.artwork }),
+        ...(item.rounding === "pill" && { rounding: "pill" }),
+      });
     }
     sections.push({ id: section.id, title: section.title, layout: section.layout, spacing: section.spacing, style: section.style, interaction: section.interaction, hidden: section.hidden, items });
   }
