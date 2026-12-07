@@ -1,3 +1,4 @@
+import { RouteLoading } from "@/components/route-loading";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
@@ -50,5 +51,5 @@ async function PublishedProfile({ params }: RouteProps) {
 }
 
 export default function PublicPage({ params }: RouteProps) {
-  return <Suspense fallback={<main id="main" className="route-loading">Opening page…</main>}><PublishedProfile params={params}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening page"/>}><PublishedProfile params={params}/></Suspense>;
 }

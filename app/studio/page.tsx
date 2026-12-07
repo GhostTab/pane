@@ -1,3 +1,4 @@
+import { RouteLoading } from "@/components/route-loading";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -16,5 +17,5 @@ async function Workspace() {
 }
 
 export default function StudioPage() {
-  return <Suspense fallback={<main id="main" className="route-loading">Opening Studio…</main>}><Workspace/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening Studio"/>}><Workspace/></Suspense>;
 }

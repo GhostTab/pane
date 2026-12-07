@@ -1,3 +1,4 @@
+import { RouteLoading } from "@/components/route-loading";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Auth } from "@/components/auth";
@@ -10,5 +11,5 @@ async function ResetForm({ searchParams }: PageProps<"/reset-password/new">) {
 }
 
 export default function NewPassword(props: PageProps<"/reset-password/new">) {
-  return <Suspense fallback={<main id="main" className="route-loading">Opening password reset…</main>}><ResetForm {...props}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening password reset"/>}><ResetForm {...props}/></Suspense>;
 }

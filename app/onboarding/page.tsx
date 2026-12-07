@@ -1,3 +1,4 @@
+import { RouteLoading } from "@/components/route-loading";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -17,5 +18,5 @@ async function Setup({ searchParams }: PageProps<"/onboarding">) {
 }
 
 export default function OnboardingPage(props: PageProps<"/onboarding">) {
-  return <Suspense fallback={<main id="main" className="route-loading">Loading page setup…</main>}><Setup {...props}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Loading page setup"/>}><Setup {...props}/></Suspense>;
 }
