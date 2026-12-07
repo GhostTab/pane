@@ -17,5 +17,5 @@ async function Workspace() {
 }
 
 export default function StudioPage() {
-  return <Suspense fallback={<RouteLoading label="Opening Studio"/>}><Workspace/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening Studio" variant="studio"/>}><Workspace/></Suspense>;
 }

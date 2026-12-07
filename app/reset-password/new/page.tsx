@@ -11,5 +11,5 @@ async function ResetForm({ searchParams }: PageProps<"/reset-password/new">) {
 }
 
 export default function NewPassword(props: PageProps<"/reset-password/new">) {
-  return <Suspense fallback={<RouteLoading label="Opening password reset"/>}><ResetForm {...props}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening password reset" variant="form"/>}><ResetForm {...props}/></Suspense>;
 }

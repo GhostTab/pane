@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { LandingMotion, LandingVisual } from "@/components/landing-visual";
 import { BrowserBar, Platform, Profile } from "@/components/profile";
 import { Action, Brand, Icon, Mark, type Glyph } from "@/components/ui";
 import { examples } from "@/lib/examples";
 import { themes } from "@/lib/pane";
+import { accountId } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: { absolute: "Pane — A page for all your links" },
@@ -23,6 +25,18 @@ const steps = [
   { title: "Publish your page", icon: "upRight", copy: "Share your Pane wherever people find you. Update it anytime the links change." },
 ] satisfies { title: string; icon: Glyph; copy: string }[];
 
+async function HomeAccountLinks({ area }: { area: "header" | "primary" | "demo" | "footer" | "nav" }) {
+  const signedIn = Boolean(await accountId());
+  if (area === "primary") return <Action href={signedIn ? "/studio" : "/start"} arrow>{signedIn ? "Open Studio" : "Create your Pane"}</Action>;
+  if (area === "demo") return <Action href={signedIn ? "/studio" : "/studio/demo"} secondary arrow>{signedIn ? "Open Studio" : "Try Studio"}</Action>;
+  if (area === "nav") return <Link href={signedIn ? "/studio" : "/studio/demo"} className="m-link m-link--bare">Studio</Link>;
+  if (area === "footer" || signedIn) return <Link href={signedIn ? "/studio" : "/signin"} className="m-link m-link--bare">{signedIn ? "Open Studio" : "Sign in"}</Link>;
+  return <>
+    <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
+    <Action href="/start">Create your Pane</Action>
+  </>;
+}
+
 export default function Home() {
   return <>
     {/* Software | Pane black, white and cosmic blue, Instrument Sans + DM Mono, collage,
@@ -34,11 +48,10 @@ export default function Home() {
         <nav aria-label="Main navigation" className="site-nav nav-centre">
           <Link href="#examples" className="m-link m-link--bare">Examples</Link>
           <Link href="#how-it-works" className="m-link m-link--bare">How it works</Link>
-          <Link href="/studio/demo" className="m-link m-link--bare">Studio</Link>
+          <Suspense><HomeAccountLinks area="nav"/></Suspense>
         </nav>
         <div className="site-actions nav__actions">
-          <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
-          <Action href="/start">Create your Pane</Action>
+          <Suspense><HomeAccountLinks area="header"/></Suspense>
         </div>
       </div>
     </header>
@@ -51,8 +64,9 @@ export default function Home() {
             <h1 id="hero-title" data-enter-whole="">One page.<br/>All your links.</h1>
             <p className="hero-description hero__lead">Put your work, socials, and community on a personal homepage. Choose from {Object.keys(themes).length} themes, then share one URL.</p>
             <div className="hero-actions btn-row">
-              <Action href="/start" arrow>Create your Pane</Action>
-              <Link href="#examples" className="btn btn--secondary">See examples<Icon name="down" size={17}/></Link>
+              <Suspense><HomeAccountLinks area="primary"/></Suspense>
+              <Link href="#examples" className="btn btn--secondary hero-examples-link">See examples<Icon name="down" size={17}/></Link>
+              <Link href="#how-it-works" className="btn btn--secondary hero-workflow-link">How it works<Icon name="down" size={17}/></Link>
             </div>
           </div>
           <LandingVisual/>
@@ -87,7 +101,7 @@ export default function Home() {
                   <div><h3>{title}</h3><p>{copy}</p></div>
                 </li>)}
               </ol>
-              <Action href="/studio/demo" secondary arrow>Try Studio</Action>
+              <Suspense><HomeAccountLinks area="demo"/></Suspense>
             </div>
             <div className="workflow-stage" data-visual="app" data-ui="studio" data-reveal="panel">
               <div className="app-frame workflow-window">
@@ -111,14 +125,13 @@ export default function Home() {
       <div className="wrap">
         <div className="footer-close">
           <h2 data-reveal="heading">Your links belong<br/>on your page.</h2>
-          <Action href="/start" arrow>Create your Pane</Action>
+          <Suspense><HomeAccountLinks area="primary"/></Suspense>
         </div>
         <div className="footer-bottom">
           <Brand/>
           <nav aria-label="Footer navigation">
             <Link href="#examples" className="m-link m-link--bare">Examples</Link>
-            <Link href="/studio/demo" className="m-link m-link--bare">Studio</Link>
-            <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
+            <Suspense><HomeAccountLinks area="nav"/><HomeAccountLinks area="footer"/></Suspense>
           </nav>
         </div>
       </div>

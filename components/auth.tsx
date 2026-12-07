@@ -20,7 +20,7 @@ export function Auth({ mode, initialError }: { mode: keyof typeof copy; initialE
   const [title, description, button, path] = copy[mode];
   const action = mode === "recovery" || mode === "update" ? recoveryAction.bind(null, mode === "update") : accountAction.bind(null, create);
   const [{ error, confirmationRequired, sent }, submit, busy] = useActionState(action, { error: initialError }, path);
-  return <div className="auth-shell">
+  return <div className="auth-shell" data-auth-mode={mode}>
     <div className="auth-side">
       <header className="flow-header">
         <a className="skip-link" href="#main">Skip to form</a>

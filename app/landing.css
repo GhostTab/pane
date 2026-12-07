@@ -18,6 +18,7 @@ html:not([data-motion="off"]) body:has(> .site-header) .btn--primary:hover { bac
 .hero-description { font-size: clamp(17px, 1.53vw, 22px); line-height: 1.53; margin-top: 27px; max-width: 34ch; color: var(--muted); text-wrap: pretty; }
 .hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 30px; }
 .hero-actions .btn { min-height: 51px; padding: 0 20px; font-size: 15px; }
+.hero-actions .hero-workflow-link { display: none; }
 .landing-stage { grid-column: span 6; position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(512px, 69svh, 680px); border: 1px solid #303e6c; border-radius: 25px; overflow: hidden; background: linear-gradient(146deg, #192649 4%, #0b1227 60%, #182343 100%); }
 body:has(> .site-header) .landing-stage .stage-effect { position: absolute; inset: 0; z-index: -2; opacity: .62; pointer-events: none; }
 .stage-effect canvas { width: 100%; height: 100%; }
@@ -124,35 +125,32 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
   .workflow-stage { padding: 12px; }
 }
 @media (max-width: 720px) {
-  .site-header-inner { grid-template-columns: 1fr auto; gap: 10px; }
+  .site-header { background: #0c1222; color: #f6f7fc; }
+  .site-header-inner { grid-template-columns: 1fr auto; gap: 10px; border-color: #d2def325; }
+  .site-header .brand { color: inherit; font-size: 24px; }
   .site-header .site-nav { display: none; }
-  .site-actions { gap: 12px; }
-  .site-actions .btn { font-size: 12px; padding: 0 12px; }
-  .site-actions > .m-link { font-size: 13px; }
-  .hero { padding: calc(var(--header-height) + 26px) 0 23px; align-items: start; }
+  .site-actions .btn { display: none; }
+  .site-actions > .m-link { font-size: 13px; color: #edf0fb; padding-inline: 12px; border: 1px solid #cbd8f234; border-radius: 999px; }
+  body:has(> .site-header) { --page-margin: clamp(20px, 6vw, 40px); }
+  body:has(> .site-header) .hero {
+    min-height: 100svh;
+    align-items: center;
+    padding: calc(var(--header-height) + clamp(48px, 8vw, 76px)) 0 clamp(52px, 10vw, 82px);
+    background: radial-gradient(ellipse at 100% 8%, #233359 0%, #111a2f 46%, #090d18 84%);
+  }
   body:has(> .site-header) .grid { grid-template-columns: minmax(0, 1fr); }
   body:has(> .site-header) .grid > * { grid-column: 1; }
-  .hero h1 { font-size: clamp(39px, 11vw, 71px); }
-  .hero-kicker { margin-bottom: 13px; font-size: 10px; }
-  .hero-description { margin-top: 15px; font-size: 16px; }
-  .hero-actions { margin-top: 17px; }
-  .landing-stage { min-height: 397px; border-radius: 16px; }
-  body:has(> .site-header) .landing-stage .hero-browser { margin: 0; width: min(85%, 390px); border-radius: 12px; }
-  .hero-browser .profile-inner { padding-inline: 13px; padding-bottom: 13px; }
-  .hero-browser .profile-cover { aspect-ratio: 3.05; min-height: 73px; }
-  .hero-browser .profile-avatar { width: 50px; height: 50px; }
-  .hero-browser .profile-cover + .profile-intro { margin-top: -23px; }
-  .hero-browser .profile-intro h3 { font-size: 28px; }
-  .hero-browser .profile-intro p { font-size: 11px; }
-  .hero-browser .profile-links { margin-top: 10px; }
-  .hero-browser .profile-link { min-height: 34px; font-size: 11px; }
-  .hero-browser .profile-credit { padding-top: 7px; }
-  body:has(> .site-header) .landing-stage { min-height: 0; padding: 18px 0 12px; gap: 12px; }
-  body:has(> .site-header) .landing-stage .hero-theme { position: relative; inset: auto; display: flex; align-items: center; justify-content: space-between; width: min(85%, 390px); padding: 0 8px; }
-  .hero-swatches { margin: 0; }
-  .hero-swatches i { width: 24px; height: 24px; }
-  body:has(> .site-header) .section { padding: 84px 0 45px; }
-  body:has(> .site-header) .gallery-section { min-height: calc(var(--screen) * 2); }
+  body:has(> .site-header) .hero h1 { font-size: clamp(42px, 12.5vw, 78px); line-height: .99; }
+  .hero-kicker { margin-bottom: 17px; font-size: 10px; }
+  .hero-description { max-width: 32ch; margin-top: 20px; font-size: 16px; line-height: 1.55; }
+  .hero-actions { margin-top: 26px; gap: 14px; }
+  body:has(> .site-header) .hero-actions .btn--primary { min-height: 48px; padding-inline: 16px; border-color: #edf1fa; background: #edf1fa; color: #15213b; }
+  html:not([data-motion="off"]) body:has(> .site-header) .hero-actions .btn--primary:hover { background: #dce5fa; color: #15213b; }
+  .hero-actions .hero-examples-link, body:has(> .site-header) .hero .landing-stage { display: none; }
+  body:has(> .site-header) .hero-actions .hero-workflow-link { display: inline-flex; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: #e1e8fa; }
+  html:not([data-motion="off"]) body:has(> .site-header) .hero-actions .hero-workflow-link:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+  body:has(> .site-header) .section { min-height: 0; padding: clamp(46px, 9vw, 70px) 0; }
+  body:has(> .site-header) .section h2 { max-width: 16ch; font-size: clamp(33px, 8.5vw, 54px); line-height: 1.06; }
   body:has(> .site-header) .section-lead { gap: 10px; margin-bottom: 24px; }
   body:has(> .site-header) .example-grid { gap: 14px; }
   .example-scene { min-height: 334px; padding: 12px; }
@@ -161,9 +159,9 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
   .workflow-section h2 { margin-bottom: 23px; }
   .workflow-grid > :first-child { padding-right: 0; }
   .workflow-stage { padding: 13px; }
-  .footer-close { align-items: start; flex-direction: column; justify-content: center; gap: 22px; min-height: 400px; padding: 56px 0; }
+  .footer-close { align-items: start; flex-direction: column; justify-content: center; gap: 22px; min-height: 0; padding: 54px 0; }
   .footer-close h2 { font-size: clamp(45px, 10vw, 68px); }
-  .footer-bottom { padding-top: 10px; }
+  .footer-bottom { align-items: start; flex-direction: column; gap: 5px; padding: 18px 0; }
   .footer-bottom nav { gap: 10px; }
 }
 
@@ -195,6 +193,5 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
 @media (max-width: 365px) {
   .hero-actions .btn { padding: 0 10px; gap: 5px; }
   .hero-actions .btn > svg { width: 14px; }
-  .landing-stage { min-height: 360px; }
   .footer-bottom nav { font-size: 12px; gap: 8px; }
 }

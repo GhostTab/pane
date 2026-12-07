@@ -2,7 +2,6 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { headerLayouts, isSlug, layouts, linkUrl, paneSections, visiblePane, type HeaderLayout, type Layout, type Pane } from "@/lib/pane";
 import { ImageField } from "./editor-fields";
 import { SectionsEditor } from "./sections-editor";
@@ -27,7 +26,6 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
   customDomain?: string;
   demo?: boolean;
 }) {
-  const router = useRouter();
   const [pane, setPane] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [published, setPublished] = useState(initialPublished);
@@ -174,8 +172,7 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
         body: JSON.stringify({ action: "signout" }),
       });
       if (!response.ok) throw new Error();
-      router.replace("/");
-      router.refresh();
+      window.location.replace("/");
     } catch {
       setError("Couldn’t sign out. Try again.");
     }

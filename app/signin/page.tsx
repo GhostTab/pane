@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Auth } from "@/components/auth";
+import { Suspense } from "react";
+import { AuthEntry } from "@/components/auth-entry";
+import { RouteLoading } from "@/components/route-loading";
 
 export const metadata: Metadata = { title: "Sign in" };
 export default function SignIn() {
-  return <Auth mode="signin"/>;
+  return <Suspense fallback={<RouteLoading label="Opening sign in" variant="form"/>}><AuthEntry mode="signin"/></Suspense>;
 }

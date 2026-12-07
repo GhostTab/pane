@@ -6,10 +6,11 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/") {
     const host = request.headers.get("host")?.split(":")[0] ?? request.nextUrl.hostname;
     const slug = slugForDomain(host);
-    if (!slug) return NextResponse.next();
-    const destination = request.nextUrl.clone();
-    destination.pathname = `/p/${slug}`;
-    return NextResponse.rewrite(destination);
+    if (slug) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = `/p/${slug}`;
+      return NextResponse.rewrite(destination);
+    }
   }
   const url = process.env.PANE_SUPABASE_URL;
   const key = process.env.PANE_SUPABASE_PUBLISHABLE_KEY;
@@ -32,4 +33,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/studio", "/onboarding", "/api/pane"] };
+export const config = { matcher: ["/", "/signin", "/start", "/studio", "/onboarding", "/api/pane"] };

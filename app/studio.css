@@ -237,6 +237,8 @@ html:not([data-motion="off"]) .studio-actions .btn--primary:hover { background: 
   .auth-side { min-height: 88svh; }
   .auth-main { padding: 35px 0; }
   .auth-art { margin: 0 20px 20px; padding: 20px 0; }
+  .auth-shell:is([data-auth-mode="signin"], [data-auth-mode="signup"]) :is(.auth-art, .auth-foot) { display: none; }
+  .auth-shell:is([data-auth-mode="signin"], [data-auth-mode="signup"]) .auth-side { min-height: 100svh; }
   .auth-preview { width: min(87%, 355px); }
   .flow-header .btn { font-size: 13px; padding: 0 12px; }
   .onboarding-main { display: flex; flex-direction: column; padding-top: 26px; gap: 26px; }

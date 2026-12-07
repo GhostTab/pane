@@ -18,5 +18,5 @@ async function Setup({ searchParams }: PageProps<"/onboarding">) {
 }
 
 export default function OnboardingPage(props: PageProps<"/onboarding">) {
-  return <Suspense fallback={<RouteLoading label="Loading page setup"/>}><Setup {...props}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Loading page setup" variant="form"/>}><Setup {...props}/></Suspense>;
 }

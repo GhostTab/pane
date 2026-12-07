@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PaneIntro } from "@/components/pane-intro";
 import "./globals.css";
 import "./profile.css";
 import "./landing.css";
@@ -20,6 +21,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/assets/motion/motion.css" precedence="default"/>
     </head>
-    <body>{children}</body>
+    <body>{children}<PaneIntro/></body>
   </html>;
 }

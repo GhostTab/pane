@@ -43,7 +43,21 @@ export function Icon({ name, size = 20 }: { name: Glyph; size?: number }) {
 }
 
 export function Mark({ size = 23 }: { size?: number }) {
-  return <span className="pane-mark" style={{ width: size, height: size }} aria-hidden="true"><i/><i/><i/><i/></span>;
+  return <svg className="pane-mark" width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <g className="pane-mark-tiles" fill="currentColor">
+      <rect x="8" y="8" width="7" height="7" rx="1.6"/>
+      <rect x="17" y="8" width="7" height="7" rx="1.6"/>
+      <rect x="8" y="17" width="7" height="7" rx="1.6"/>
+      <rect x="17" y="17" width="7" height="7" rx="1.6"/>
+    </g>
+    <rect className="pane-mark-frame" x="4" y="4" width="24" height="24" stroke="currentColor" strokeWidth="1.2"/>
+    <g className="pane-mark-handles" fill="currentColor">
+      <rect x="2" y="2" width="4" height="4" rx=".55"/>
+      <rect x="26" y="2" width="4" height="4" rx=".55"/>
+      <rect x="2" y="26" width="4" height="4" rx=".55"/>
+      <rect x="26" y="26" width="4" height="4" rx=".55"/>
+    </g>
+  </svg>;
 }
 
 export function Brand({ className = "" }: { className?: string }) {
