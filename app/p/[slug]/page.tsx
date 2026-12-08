@@ -52,5 +52,5 @@ async function PublishedProfile({ params }: RouteProps) {
 }
 
 export default function PublicPage({ params }: RouteProps) {
-  return <Suspense fallback={<RouteLoading label="Opening page" variant="profile"/>}><PublishedProfile params={params}/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening page"/>}><PublishedProfile params={params}/></Suspense>;
 }

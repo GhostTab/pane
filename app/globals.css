@@ -92,7 +92,7 @@ button:disabled { cursor: default; opacity: .46; }
 .pane-intro-lockup { display: grid; justify-items: center; gap: 12px; font-size: 27px; font-weight: 650; letter-spacing: -.04em; }
 .pane-intro[data-ready="true"] { animation: pane-intro-out 1ms both; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .pane-intro[data-ready="true"] { animation-duration: 5s; animation-timing-function: ease-in-out; }
+  html:not([data-motion="off"]) .pane-intro[data-ready="true"] { animation-duration: 3s; animation-timing-function: ease-in-out; }
   html:not([data-motion="off"]) .pane-intro .pane-mark-tiles rect { animation: pane-canvas-tile 1150ms cubic-bezier(.2, .75, .25, 1) both; }
   html:not([data-motion="off"]) .pane-intro .pane-mark-frame { animation: pane-canvas-frame 560ms 580ms ease-out both; }
   html:not([data-motion="off"]) .pane-intro .pane-mark-handles rect { animation: pane-canvas-tile 440ms 850ms ease-out both; }
@@ -102,29 +102,17 @@ button:disabled { cursor: default; opacity: .46; }
   .pane-intro :is(.pane-mark-tiles, .pane-mark-handles) rect:nth-child(4) { --canvas-x: 5px; --canvas-y: 5px; }
   .pane-intro .pane-mark-frame { transform-origin: center; transform-box: fill-box; }
 }
-@keyframes pane-intro-out { 0%, 60% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes pane-intro-out { 0%, 66.6667% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes pane-canvas-tile { from { translate: var(--canvas-x) var(--canvas-y); opacity: .24; } to { translate: 0 0; opacity: 1; } }
 @keyframes pane-canvas-frame { from { scale: .78; opacity: 0; } to { scale: 1; opacity: 1; } }
 
-.route-skeleton { min-height: 100svh; padding: clamp(20px, 5vw, 60px); background: #f3f4f7; color: #59667f; }
-.route-skeleton-status, .route-skeleton-grid { max-width: 1000px; margin-inline: auto; }
-.route-skeleton-status { margin-bottom: 20px; }
-.route-skeleton-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.route-skeleton:is([data-variant="studio"], [data-variant="form"]) .route-skeleton-grid { grid-template-columns: 1fr .8fr; }
-.route-skeleton[data-variant="profile"] .route-skeleton-grid { max-width: 430px; }
-.route-skeleton[data-variant="form"] .route-skeleton-grid { max-width: 820px; }
-.route-skeleton-main, .route-skeleton-preview { display: grid; align-content: start; gap: 13px; min-width: 0; padding: clamp(18px, 4vw, 32px); border: 1px solid #e4e7ed; border-radius: 18px; background: #fff; }
-.route-skeleton-main > span, .route-skeleton-preview > span { display: block; border-radius: 9px; background: #e9ecf2; }
-.route-skeleton-title { width: 46%; height: 26px; }
-.route-skeleton-copy { width: 65%; height: 12px; margin-bottom: 9px; }
-.route-skeleton-row { height: 47px; }
-.route-skeleton-preview > span { width: min(80%, 244px); height: min(52vh, 450px); border-radius: 28px; margin-inline: auto; }
-.route-skeleton[data-variant="profile"] :is(.route-skeleton-avatar, .route-skeleton-title, .route-skeleton-copy) { justify-self: center; }
-.route-skeleton .route-skeleton-avatar { width: 70px; height: 70px; border-radius: 50%; }
-@media (max-width: 720px) {
-  .route-skeleton:is([data-variant="studio"], [data-variant="form"]) .route-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
-  .route-skeleton-preview { display: none; }
+.route-loading { display: grid; place-items: center; min-height: 100svh; background: #faf8f2; }
+.route-loading-indicator { display: grid; place-items: center; }
+.route-spinner { display: block; width: 30px; height: 30px; border: 2px solid #dce3f0; border-top-color: #23386f; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .route-spinner { animation: route-spin 750ms linear infinite; }
 }
+@keyframes route-spin { to { transform: rotate(360deg); } }
 
 .flow-header { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .flow-label { font: 12px var(--font-mono); color: var(--muted); }

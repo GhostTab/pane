@@ -199,6 +199,12 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
 .published-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
 .published-carousel-controls .icon-button { border: 0; background: #eef1f7; color: #23386f; }
 .published-carousel-count { min-width: 38px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; text-align: center; }
+.published-carousel-pause { min-height: 44px; padding-inline: 10px; border: 0; border-radius: 8px; background: transparent; color: #23386f; font-size: 13px; font-weight: 600; }
+.published-carousel-pause:hover { background: #eef1f7; }
+@media (prefers-reduced-motion: reduce) {
+  .published-carousel-pause { display: none; }
+}
+html[data-motion="off"] .published-carousel-pause { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"]) .published-carousel[data-entered="true"] .published-carousel-stage { animation: pane-gallery-arrive 670ms cubic-bezier(.22, 1, .36, 1) both; }
   html:not([data-motion="off"]) .published-carousel-pane { transition: transform 620ms cubic-bezier(.22, 1, .36, 1), opacity 400ms ease; }

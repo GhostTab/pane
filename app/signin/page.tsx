@@ -5,5 +5,5 @@ import { RouteLoading } from "@/components/route-loading";
 
 export const metadata: Metadata = { title: "Sign in" };
 export default function SignIn() {
-  return <Suspense fallback={<RouteLoading label="Opening sign in" variant="form"/>}><AuthEntry mode="signin"/></Suspense>;
+  return <Suspense fallback={<RouteLoading label="Opening sign in"/>}><AuthEntry mode="signin"/></Suspense>;
 }
