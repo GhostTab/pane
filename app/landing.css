@@ -190,18 +190,40 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
 .published-carousel { --pane-width: min(72vw, 330px); --pane-height: clamp(320px, 68vw, 440px); }
 .published-carousel-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; min-height: var(--pane-height); perspective: 950px; overflow: clip; padding: 12px 6px; }
 .published-carousel-pane { position: relative; width: var(--pane-width); height: var(--pane-height); }
+.published-carousel-surface { position: relative; width: 100%; height: 100%; border-radius: 18px; }
 .published-carousel-preview { width: 100%; height: 100%; overflow: hidden; border-radius: 18px; }
 .published-carousel-preview > .profile { min-height: 100%; }
 .published-carousel-link { position: absolute; inset: 0; border-radius: 18px; }
+.published-carousel-glint { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-stage { display: grid; place-items: center; }
+  html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-stage { display: grid; place-items: center; touch-action: pan-y; }
   html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-pane {
     grid-area: 1 / 1;
+    translate: var(--ring-follow, 0px) 0;
+    rotate: y var(--ring-yaw, 0deg);
     animation: pane-gallery-orbit var(--pane-cycle) linear var(--pane-delay) infinite;
   }
   html:not([data-motion="off"]) .published-carousel[data-single="true"]:not(:has(.published-carousel-link:focus-visible)) .published-carousel-pane {
     animation: pane-gallery-solo 6s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) .published-carousel .published-carousel-stage[data-paused] .published-carousel-pane { animation-play-state: paused; }
+  html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-surface {
+    transform: perspective(820px) translate3d(calc(var(--pointer-x, 0) * 7px), calc(var(--pointer-y, 0) * 5px - var(--pointer-lift, 0) * 5px), calc(var(--pointer-lift, 0) * 18px))
+      rotateX(calc(var(--pointer-y, 0) * -5deg)) rotateY(calc(var(--pointer-x, 0) * 7deg));
+  }
+  html:not([data-motion="off"]) .published-carousel-preview > .profile {
+    background-position: calc(50% + var(--pointer-x, 0) * 3px) calc(50% + var(--pointer-y, 0) * 3px);
+  }
+  html:not([data-motion="off"]) .published-carousel-preview .profile-intro {
+    transform: translate(calc(var(--pointer-x, 0) * 5px), calc(var(--pointer-y, 0) * 4px));
+  }
+  html:not([data-motion="off"]) .published-carousel-preview :is(.profile-sections, .profile-links) {
+    transform: translate(calc(var(--pointer-x, 0) * 2px), calc(var(--pointer-y, 0) * 2px));
+  }
+  html:not([data-motion="off"]) .published-carousel-glint {
+    opacity: calc(var(--pointer-lift, 0) * .24);
+    background: radial-gradient(ellipse at calc(50% + var(--pointer-x, 0) * 40%) calc(50% + var(--pointer-y, 0) * 40%), #fff8 0%, #fff2 32%, transparent 68%);
   }
 }
 @keyframes pane-gallery-orbit {
