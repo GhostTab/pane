@@ -5,6 +5,7 @@ import Link from "next/link";
 import { headerLayouts, isSlug, layouts, linkUrl, paneSections, visiblePane, type HeaderLayout, type Layout, type Pane } from "@/lib/pane";
 import { ImageField } from "./editor-fields";
 import { SectionsEditor } from "./sections-editor";
+import { usePreviewMotion } from "./use-preview-motion";
 import { StudioAppearance } from "./studio-appearance";
 import { Profile, type ProfileField } from "./profile";
 import { Action, Brand, Icon, ProfileImage, type Glyph } from "./ui";
@@ -68,6 +69,8 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
   const path = `/p/${pane.slug}`;
   const draftKey = `pane-studio-draft:${pane.slug}`;
   const pendingPane = useRef(initial);
+  const preview = useRef<HTMLDivElement>(null);
+  usePreviewMotion(preview);
   const saving = useRef(false);
   useEffect(() => {
     if (demo) return;
@@ -117,7 +120,7 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
     if (publish && (!pane.name.trim() || links.some((link) => !link.title.trim() || !linkUrl(link.url)) ||
       pane.sections?.some((section) => !section.hidden && section.items.some((item) => !item.hidden &&
         ((["link", "social"].includes(item.kind) && (!item.title.trim() || !linkUrl(item.url))) ||
-          (item.kind === "image" && !linkUrl(item.image))))))) {
+          (["image", "video"].includes(item.kind) && !linkUrl(item.image))))))) {
       setError("Add a display name and give each link a title and a valid URL.");
       setMobileView("edit");
       return;
@@ -289,11 +292,17 @@ export function Studio({ initial, initialPublished = null, metrics = null, custo
         </div>
         <div className="studio-device studio-device--mobile app-frame" data-visual="app">
           <div className="studio-device-edge" aria-hidden="true"><span/></div>
-          <div className="studio-device-content"><Profile pane={{ ...pane, avatar: avatarPreview || pane.avatar, cover: coverPreview || pane.cover }} onEdit={editProfile} onEditSection={(section, item) => {
+          <div className="studio-device-content" ref={preview}><Profile pane={{ ...pane, avatar: avatarPreview || pane.avatar, cover: coverPreview || pane.cover }} selected={{ section: selectedSection, item: selectedItem }} onEdit={editProfile} onEditSection={(section, item, appearance) => {
             setTab("Content");
             setMobileView("edit");
             selectContent(section, item);
-            if (item) requestAnimationFrame(() => document.getElementById(`studio-item-${section}-${item}`)?.querySelector("input")?.focus());
+            if (item) requestAnimationFrame(() => {
+              const panel = document.getElementById("studio-item-" + section + "-" + item);
+              if (!appearance) { panel?.querySelector("input")?.focus(); return; }
+              const settings = panel?.querySelector<HTMLDetailsElement>(".pane-card-settings");
+              if (settings) settings.open = true;
+              settings?.querySelector("summary")?.focus();
+            });
           }}/></div>
         </div>
       </aside>

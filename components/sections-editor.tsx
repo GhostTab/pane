@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { linkUrl, newSection, sectionLayouts, type PaneItem, type PaneSection } from "@/lib/pane";
 import { Platform } from "./profile";
 import { IntegrationFields } from "./integration-fields";
-import { Icon, type Glyph } from "./ui";
+import { CardAppearanceFields } from "./card-appearance-fields";
+import { Icon } from "./ui";
+
+import { ContentActions, type RowAction } from "./content-actions";
 
 const makeId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 const looseId = "original-links";
@@ -13,37 +16,6 @@ function move<T>(items: T[], index: number, offset: number) {
   const next = [...items];
   [next[index], next[index + offset]] = [next[index + offset], next[index]];
   return next;
-}
-
-type RowAction = { label: string; icon: Glyph; run: () => void; disabled?: boolean };
-
-function ContentActions({ title, actions, onEdit }: { title: string; actions: RowAction[]; onEdit?: () => void }) {
-  const [menu, setMenu] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setMenu(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [menu]);
-  return <div className="content-row-menu" ref={root} onBlur={(event) => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu(false);
-  }} onKeyDown={(event) => {
-    if (event.key === "Escape" && menu) { setMenu(false); trigger.current?.focus(); }
-  }}>
-    <button type="button" className="content-row-more" ref={trigger} aria-label={`Actions for ${title}`} aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="more" size={17}/></button>
-    {menu && <div className="content-row-actions">
-      {onEdit && <button type="button" onClick={() => { setMenu(false); onEdit(); }}><Icon name="edit" size={15}/>Edit</button>}
-      {actions.map(({ label, icon, run, disabled }) => <button key={label} type="button" disabled={disabled} data-danger={icon === "trash"} onClick={() => {
-        setMenu(false);
-        trigger.current?.focus();
-        run();
-      }}><Icon name={icon} size={15}/>{label}</button>)}
-    </div>}
-  </div>;
 }
 
 function ContentRow({ title, subtitle, icon, onEdit, actions }: {
@@ -142,17 +114,19 @@ export function SectionsEditor({ sections, onChange, selected, selectedItem, onS
         <label className="content-detail-field"><span>Title</span><input maxLength={70} value={item.title} onChange={(event) => edit({ title: event.target.value })}/></label>
         {item.kind === "image" && <label className="content-detail-field"><span>Destination URL (optional)</span><input inputMode="url" spellCheck={false} autoCapitalize="none" maxLength={2048} value={item.url} onChange={(event) => edit({ url: event.target.value })}/></label>}
         {item.kind === "image" && <label className="content-detail-field"><span>Image URL</span><input inputMode="url" maxLength={2048} value={item.image} onChange={(event) => edit({ image: event.target.value })}/></label>}
-        {(item.kind === "image" || item.kind === "text") && <label className="content-detail-field"><span>Description</span><textarea maxLength={800} rows={2} value={item.body} onChange={(event) => edit({ body: event.target.value })}/></label>}
+        {item.kind === "video" && <label className="content-detail-field"><span>Direct video URL</span><input inputMode="url" maxLength={2048} placeholder="https://example.com/video.mp4" value={item.image} onChange={(event) => edit({ image: event.target.value })}/></label>}
+        {(item.kind === "image" || item.kind === "video" || item.kind === "text" || item.style?.showDescription) && <label className="content-detail-field"><span>{item.kind === "image" || item.kind === "video" ? "Caption" : "Description"}</span><textarea maxLength={800} rows={2} value={item.body} onChange={(event) => edit({ body: event.target.value })}/></label>}
         {(item.kind === "link" || item.kind === "social") && <IntegrationFields item={item} onChange={edit}/>}
       </section>
       <section className="content-detail-group">
         <h3>Item type</h3>
         <div className="content-type-options" role="group" aria-label="Content type">
-          {([["link", "link", "Link"], ["social", "globe", "Social"], ["text", "edit", "Text"], ["image", "image", "Image"]] as const).map(([kind, icon, label]) =>
+          {([["link", "link", "Link"], ["social", "globe", "Social"], ["text", "edit", "Text"], ["image", "image", "Image"], ["video", "desktop", "Video"]] as const).map(([kind, icon, label]) =>
             <button key={kind} type="button" aria-pressed={kind === item.kind} onClick={() => edit({ kind })}><Icon name={icon} size={18}/>{label}</button>)}
         </div>
         <label className="content-visibility"><span>Show on your Pane</span><input type="checkbox" checked={!item.hidden} onChange={(event) => edit({ hidden: !event.target.checked })}/></label>
       </section>
+      <CardAppearanceFields item={item} onChange={(style) => edit({ style })}/>
     </DetailPanel>;
   }
   if (section && section.id !== looseId) {

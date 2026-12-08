@@ -49,11 +49,6 @@ body:has(> .site-header) .landing-stage .stage-motion-toggle { background: #1119
 .publish-dialog { border-color: #c6cee3; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero[data-enter] .hero-copy > * { animation: pane-entrance 680ms cubic-bezier(.22, 1, .36, 1) both; }
-  .hero[data-enter] .hero-kicker { animation-delay: 70ms; }
-  .hero[data-enter] h1 { animation-delay: 160ms; }
-  .hero[data-enter] .hero-description { animation-delay: 250ms; }
-  .hero[data-enter] .hero-actions { animation-delay: 330ms; }
   .hero[data-enter] .hero-browser { animation: pane-preview-enter 950ms 180ms cubic-bezier(.22, 1, .36, 1) both; }
   .hero[data-enter] .hero-theme { animation: pane-entrance 650ms 460ms cubic-bezier(.22, 1, .36, 1) both; }
   .landing-stage::before {

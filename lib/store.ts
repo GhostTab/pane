@@ -79,9 +79,10 @@ export async function listPublicPanes(limit = 3): Promise<Pane[]> {
   if (!usesCloudStorage()) return local.listPublicPanes(limit);
   const { url, key } = requireConfig();
   const client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
-  const { data, error } = await client.from("pane_public_pages").select("published")
-    .or("published->settings->>visibility.is.null,published->settings->>visibility.eq.public")
-    .order("slug").limit(limit);
+  const query = () => client.from("pane_public_pages").select("published")
+    .or("published->settings->>visibility.is.null,published->settings->>visibility.eq.public");
+  const ordered = await query().order("first_published_at", { ascending: true, nullsFirst: true }).order("slug").limit(limit);
+  const { data, error } = ordered.error?.code === "42703" ? await query().order("slug").limit(limit) : ordered;
   if (error) throw error;
   return (data ?? []).flatMap(({ published }) => {
     const pane = parsePane(published);

@@ -1,4 +1,5 @@
 import type { DisplayMode, LinkMetadata } from "./integrations";
+import type { CardStyle, Typography } from "./presentation";
 
 export const themes = {
   black: { name: "Black", colors: ["#000000", "#f7f7f7", "#424242"] },
@@ -45,7 +46,8 @@ export type PaneLink = { id: string; title: string; url: string };
 export const sectionLayouts = ["list", "carousel", "grid", "bento", "row", "masonry", "featured", "slideshow", "accordion"] as const;
 export type SectionLayout = typeof sectionLayouts[number];
 export type PaneItem = PaneLink & {
-  kind: "link" | "social" | "text" | "image"; body: string; image: string; hidden: boolean;
+  kind: "link" | "social" | "text" | "image" | "video"; body: string; image: string; hidden: boolean;
+  style?: CardStyle;
   display?: DisplayMode; metadata?: LinkMetadata; startAt?: number; artwork?: boolean; rounding?: "pill";
 };
 export const appearanceOptions = {
@@ -61,6 +63,7 @@ export const appearanceOptions = {
 } as const;
 export type Appearance = { [K in keyof typeof appearanceOptions]?: typeof appearanceOptions[K][number] } & {
   ground?: string; ink?: string; surface?: string;
+  heading?: Typography; body?: Typography;
 };
 export type PaneSection = {
   id: string;

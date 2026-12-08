@@ -484,3 +484,34 @@ html:not([data-motion="off"]) .studio-actions .btn--primary:hover { background: 
 @media (max-width: 860px) {
   .integration-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.pane-custom-fields { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; min-width: 0; border: 0; }
+.pane-custom-fields legend { padding: 0; margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+.pane-custom-fields .studio-setting-options button { text-transform: capitalize; }
+.pane-custom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); gap: 9px; }
+.pane-custom-grid label, .pane-font-panel label { display: grid; gap: 5px; min-width: 0; font-size: 12px; color: #42506b; }
+.pane-custom-grid input, .pane-font-panel input { min-width: 0; width: 100%; accent-color: #40558e; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+.pane-custom-grid input:not([type="range"]), .pane-font-panel input { min-height: 40px; padding: 5px 8px; }
+.pane-custom-grid input[type="range"] { min-height: 28px; }
+.pane-custom-grid output { color: #263d7b; }
+.pane-font-picker { background: #fff; border-radius: 10px; }
+.pane-font-picker > summary, .pane-card-settings > summary { display: flex; min-height: 43px; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 13px; font-weight: 650; cursor: pointer; list-style: none; }
+.pane-font-picker > summary::-webkit-details-marker, .pane-card-settings > summary::-webkit-details-marker { display: none; }
+.pane-font-picker > summary::after, .pane-card-settings > summary::after { content: "+"; color: #40558e; font-size: 17px; }
+.pane-font-picker[open] > summary::after, .pane-card-settings[open] > summary::after { content: "−"; }
+.pane-font-panel { display: grid; gap: 9px; padding: 10px; background: #eef2f9; border-radius: 0 0 10px 10px; }
+.pane-font-panel > div > span { display: block; margin-bottom: 4px; font-size: 12px; }
+.pane-font-categories button { min-height: 36px; padding-inline: 9px; font-size: 12px; text-transform: none; }
+.pane-font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.pane-font-grid button { padding: 8px; min-height: 44px; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
+.pane-font-grid button[aria-pressed="true"] { background: #dfe8fc; color: #263d7b; }
+.pane-font-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pane-font-pagination button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #263d7b; }
+.pane-font-pagination button:hover:not(:disabled) { background: #dfe8fc; }
+.pane-font-pagination button:disabled { opacity: .42; }
+.pane-font-advanced > summary { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.pane-font-advanced > .pane-custom-grid { padding: 4px 8px 10px; }
+.pane-font-advanced > .plain-button { padding-inline: 8px; font-size: 12px; }
+.pane-card-controls { display: grid; gap: 10px; }
+.content-type-options:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 450px) { .content-type-options:has(> :nth-child(5)) button { flex-direction: column; gap: 4px; } }

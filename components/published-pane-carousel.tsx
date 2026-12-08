@@ -25,6 +25,7 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
   useEffect(() => {
     const root = stage.current;
     if (!root) return;
+    const carousel = root.parentElement;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".published-carousel-pane")).map((node) => ({
       node, x: { value: 0, speed: 0 }, y: { value: 0, speed: 0 }, lift: { value: 0, speed: 0 },
@@ -38,6 +39,8 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
     let dragging: { id: number; x: number; lastX: number; time: number; speed: number; moved: boolean; positions: { animation: Animation; time: number }[] } | null = null;
     let snap: { start: number; distance: number; positions: { animation: Animation; time: number }[] } | null = null;
     let suppressClick = false;
+    let scrollTime: number | null = null;
+    let dragOffset = 0;
     const enabled = () => !motion.matches && document.documentElement.dataset.motion !== "off";
 
     function animate() {
@@ -52,6 +55,27 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
       idle = window.setTimeout(() => {
         if (!dragging && !snap) root?.removeAttribute("data-paused");
       }, 850);
+    }
+    function orbitAnimations() {
+      return cards.flatMap(({ node }) => node.getAnimations().filter((animation) => {
+        const name = (animation as CSSAnimation).animationName;
+        return name === "pane-gallery-orbit" || name === "pane-gallery-solo";
+      }));
+    }
+    function seekScroll() {
+      if (scrollTime === null || dragging || snap) return;
+      for (const animation of orbitAnimations()) animation.currentTime = Math.max(0, scrollTime + dragOffset);
+    }
+    function syncScroll(event: Event) {
+      const value = (event as CustomEvent<number | null>).detail;
+      if (value === null || !enabled()) {
+        scrollTime = null;
+        root?.removeAttribute("data-scroll-controlled");
+        return;
+      }
+      root?.setAttribute("data-scroll-controlled", "true");
+      scrollTime = count === 1 ? value * 6000 : cycle + value * (count - 1) * paneStep;
+      seekScroll();
     }
     function draw(now: number) {
       frame = 0;
@@ -91,7 +115,9 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
         const eased = 1 - (1 - progress) ** 4;
         for (const { animation, time } of snap.positions) animation.currentTime = Math.max(0, time + snap.distance * eased);
         if (progress === 1) {
+          if (scrollTime !== null) dragOffset = snap.positions[0].time + snap.distance - scrollTime;
           snap = null;
+          seekScroll();
           resume();
         } else moving = true;
       }
@@ -137,10 +163,9 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
       pointerActive = false;
       suppressClick = false;
       pause();
-      const positions = cards.flatMap(({ node }) => node.getAnimations().filter((animation) =>
-        (animation as CSSAnimation).animationName === "pane-gallery-orbit").map((animation) => ({
+      const positions = orbitAnimations().map((animation) => ({
         animation, time: typeof animation.currentTime === "number" ? animation.currentTime : 0,
-      })));
+      }));
       if (!positions.length) { resume(); return; }
       // A full turn lets a rightward drag seek backward even at the beginning of the loop.
       const offset = positions[0].time < cycle ? cycle : 0;
@@ -153,7 +178,7 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
       if (!dragging || dragging.id !== event.pointerId) return;
       const gesture = dragging;
       dragging = null;
-      if (!gesture.moved) { resume(); return; }
+      if (!gesture.moved) { seekScroll(); resume(); return; }
       suppressClick = true;
       const positions = gesture.positions.map(({ animation, time }) => ({ animation, time: Number(animation.currentTime ?? time) }));
       const current = positions[0].time;
@@ -174,16 +199,20 @@ export function PublishedPaneCarousel({ panes }: { panes: { slug: string; name: 
     root.addEventListener("pointerleave", leave);
     root.addEventListener("pointerdown", down);
     root.addEventListener("click", click, true);
+    carousel?.addEventListener("pane:gallery-scroll", syncScroll);
+    window.dispatchEvent(new Event("pane:gallery-ready"));
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", finish);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(idle);
       root.removeAttribute("data-paused");
+      root.removeAttribute("data-scroll-controlled");
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("pointerdown", down);
       root.removeEventListener("click", click, true);
+      carousel?.removeEventListener("pane:gallery-scroll", syncScroll);
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", finish);
     };

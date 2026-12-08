@@ -1,5 +1,6 @@
 import { appearanceOptions, headerLayouts, isSlug, layouts, linkUrl, roles, sectionLayouts, themes, type Appearance, type HeaderLayout, type Pane, type PaneLink, type PaneSection } from "./pane";
 import { detectIntegration, displayModes, type LinkMetadata } from "./integrations";
+import { cardChoices, cardNumbers, fontLibrary, type CardStyle, type Typography } from "./presentation";
 
 function image(value: unknown) {
   return typeof value === "string" && value.length < 950_000 &&
@@ -7,6 +8,48 @@ function image(value: unknown) {
 }
 
 const bounded = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
+const color = (value: unknown): value is string => typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
+const number = (value: unknown, min: number, max: number): value is number => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+
+function typography(value: unknown): Typography | undefined {
+  if (!value || typeof value !== "object") return;
+  const source = value as Record<string, unknown>;
+  const result: Typography = {};
+  if (typeof source.family === "string" && Object.hasOwn(fontLibrary, source.family)) result.family = source.family as Typography["family"];
+  if (color(source.color)) result.color = source.color;
+  for (const [key, low, high] of [["weight", 100, 900], ["size", 10, 80], ["tracking", -5, 12], ["leading", 0.85, 2.5]] as const) {
+    const raw = source[key];
+    if (number(raw, low, high)) result[key] = raw;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
+function cardStyle(value: unknown): CardStyle | undefined {
+  if (!value || typeof value !== "object") return;
+  const source = value as Record<string, unknown>;
+  const result: CardStyle = {};
+  for (const [key, values] of Object.entries(cardChoices)) {
+    const field = source[key];
+    if (typeof field === "string" && (values as readonly string[]).includes(field)) Object.assign(result, { [key]: field });
+  }
+  for (const [key, [min, max]] of Object.entries(cardNumbers)) {
+    const field = source[key];
+    if (number(field, min, max)) Object.assign(result, { [key]: field });
+  }
+  for (const key of ["color", "tint", "endColor"] as const) if (color(source[key])) result[key] = source[key];
+  for (const key of ["backgroundImage", "thumbnail", "icon"] as const) {
+    if (bounded(source[key], 2048)) {
+      const url = linkUrl(source[key]);
+      if (url.startsWith("https://")) result[key] = url;
+    }
+  }
+  for (const key of ["hideLabel", "showDescription", "autoplay", "loop", "controls"] as const) {
+    if (typeof source[key] === "boolean") result[key] = source[key];
+  }
+  const text = typography(source.text);
+  if (text) result.text = text;
+  return Object.keys(result).length ? result : undefined;
+}
 
 function metadata(value: unknown): LinkMetadata | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -39,12 +82,13 @@ function parseSections(value: unknown, draft: boolean): PaneSection[] | null {
     for (const item of section.items) {
       if (!item || !bounded(item.id, 70) || !item.id || itemIds.has(item.id) || !bounded(item.title, 70) ||
         !bounded(item.body, 800) || !bounded(item.image, 2048) || !bounded(item.url, 2048) ||
-        typeof item.hidden !== "boolean" || !["link", "social", "text", "image"].includes(item.kind)) return null;
+        typeof item.hidden !== "boolean" || !["link", "social", "text", "image", "video"].includes(item.kind)) return null;
       itemIds.add(item.id);
       if (!draft && !section.hidden && !item.hidden &&
         ((["link", "social"].includes(item.kind) && (!item.title.trim() || !linkUrl(item.url))) ||
-          (item.kind === "image" && !linkUrl(item.image)))) return null;
+          (["image", "video"].includes(item.kind) && !linkUrl(item.image)))) return null;
       const preview = metadata(item.metadata);
+      const style = cardStyle(item.style);
       items.push({ id: item.id, kind: item.kind, title: item.title, body: item.body, image: item.image, url: item.url, hidden: item.hidden,
         ...(displayModes.includes(item.display) &&
           (item.display !== "artwork" || detectIntegration(item.url)?.platform === "spotify") && { display: item.display }),
@@ -52,6 +96,7 @@ function parseSections(value: unknown, draft: boolean): PaneSection[] | null {
         ...(Number.isInteger(item.startAt) && item.startAt >= 0 && item.startAt <= 86400 && { startAt: item.startAt }),
         ...(typeof item.artwork === "boolean" && { artwork: item.artwork }),
         ...(item.rounding === "pill" && { rounding: "pill" }),
+        ...(style && { style }),
       });
     }
     sections.push({ id: section.id, title: section.title, layout: section.layout, spacing: section.spacing, style: section.style, interaction: section.interaction, hidden: section.hidden, items });
@@ -90,6 +135,10 @@ export function parsePane(value: unknown, draft = false): Pane | null {
     for (const key of ["ground", "ink", "surface"] as const) {
       const value = source[key];
       if (typeof value === "string" && /^#[\da-f]{6}$/i.test(value)) appearance[key] = value;
+    }
+    for (const key of ["heading", "body"] as const) {
+      const spec = typography(source[key]);
+      if (spec) appearance[key] = spec;
     }
   }
   const settings = data.settings as Pane["settings"];

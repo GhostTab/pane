@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { appearanceOptions, themes, type Appearance, type Pane, type Theme } from "@/lib/pane";
 import { Icon, type Glyph } from "./ui";
+import { TypographyFields } from "./typography-fields";
 
 function SettingRow({ label, value, icon, children }: { label: string; value?: string; icon: ReactNode; children: ReactNode }) {
   return <details className="studio-setting" name="studio-customization">
@@ -76,7 +77,11 @@ export function StudioAppearance({ pane, effects, update }: { pane: Pane; effect
     </SettingRow>
     <h3 className="studio-setting-group-heading">Customize</h3>
     <div className="studio-setting-list">
-      {designRows.slice(0, 3).map(([key, label, icon]) => options(key, label, icon))}
+      {designRows.slice(0, 2).map(([key, label, icon]) => options(key, label, icon))}
+      <SettingRow label="Typography" value={appearance.heading?.family ?? appearance.body?.family ?? "Theme default"} icon={<Icon name="edit" size={17}/>}>
+        <TypographyFields legend="Headings" value={appearance.heading} onChange={(heading) => setAppearance({ heading })}/>
+        <TypographyFields legend="Body" value={appearance.body} onChange={(body) => setAppearance({ body })}/>
+      </SettingRow>
       <SettingRow label="Colors" value={hasCustomColors ? "Custom" : "Theme colors"} icon={<span className="studio-setting-palette">
         {colors.map((color, index) => <i key={index} style={{ background: color }}/>)}
       </span>}>

@@ -25,7 +25,7 @@ function db() {
     CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, account INTEGER NOT NULL REFERENCES accounts(id), expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS panes (
       account INTEGER PRIMARY KEY REFERENCES accounts(id), slug TEXT UNIQUE NOT NULL,
-      draft TEXT NOT NULL, published TEXT
+      draft TEXT NOT NULL, published TEXT, first_published_at INTEGER
     );
     CREATE TABLE IF NOT EXISTS pane_metrics (
       slug TEXT NOT NULL REFERENCES panes(slug) ON DELETE CASCADE,
@@ -33,6 +33,9 @@ function db() {
       sessions INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, day)
     );
   `);
+  if (!opened.prepare("PRAGMA table_info(panes)").all().some((column) => column.name === "first_published_at")) {
+    opened.exec("ALTER TABLE panes ADD COLUMN first_published_at INTEGER");
+  }
   database = opened;
   return database;
 }
@@ -101,15 +104,17 @@ export function localId(account: string | number) {
 export function savePane(account: number, pane: Pane, publish: boolean, previousSlug = pane.slug) {
   const data = JSON.stringify(pane);
   const publicData = publish ? JSON.stringify(visiblePane(pane)) : null;
+  const publishedAt = publish && pane.settings?.visibility !== "private" ? Date.now() : null;
   if (previousSlug !== pane.slug) {
     const database = db();
     database.exec("BEGIN IMMEDIATE");
     try {
       database.exec("PRAGMA defer_foreign_keys = ON");
       const updated = database.prepare(`
-        UPDATE panes SET slug = ?, draft = ?, published = ?
+        UPDATE panes SET slug = ?, draft = ?, published = ?,
+          first_published_at = CASE WHEN published IS NULL THEN ? ELSE first_published_at END
         WHERE account = ? AND slug = ? AND NOT EXISTS (SELECT 1 FROM panes WHERE slug = ?)
-      `).run(pane.slug, data, publicData, account, previousSlug, pane.slug);
+      `).run(pane.slug, data, publicData, publishedAt, account, previousSlug, pane.slug);
       if (Number(updated.changes)) database.prepare("UPDATE pane_metrics SET slug = ? WHERE slug = ?").run(pane.slug, previousSlug);
       database.exec("COMMIT");
       return Number(updated.changes) > 0;
@@ -119,11 +124,13 @@ export function savePane(account: number, pane: Pane, publish: boolean, previous
     }
   }
   const result = db().prepare(`
-    INSERT INTO panes (account, slug, draft, published) VALUES (?, ?, ?, ?)
-    ON CONFLICT(account) DO UPDATE SET draft = excluded.draft, published = COALESCE(excluded.published, panes.published)
+    INSERT INTO panes (account, slug, draft, published, first_published_at) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(account) DO UPDATE SET draft = excluded.draft, published = COALESCE(excluded.published, panes.published),
+      first_published_at = CASE WHEN panes.published IS NULL OR json_extract(panes.published, '$.settings.visibility') = 'private'
+        THEN COALESCE(panes.first_published_at, excluded.first_published_at) ELSE panes.first_published_at END
     WHERE panes.slug = excluded.slug
     ON CONFLICT(slug) DO NOTHING
-  `).run(account, pane.slug, data, publicData);
+  `).run(account, pane.slug, data, publicData, publishedAt);
   return Number(result.changes) > 0;
 }
 
@@ -137,7 +144,7 @@ export function listPublicPanes(limit: number) {
     SELECT published FROM panes
     WHERE published IS NOT NULL
       AND coalesce(json_extract(published, '$.settings.visibility'), 'public') = 'public'
-    ORDER BY account DESC
+    ORDER BY first_published_at ASC NULLS FIRST, account ASC
     LIMIT ?
   `).all(limit).map((row) => JSON.parse(String(row.published)) as Pane);
 }

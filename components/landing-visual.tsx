@@ -1,21 +1,105 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect } from "react";
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const progress = (value: number, start: number, end: number) => clamp((value - start) / (end - start));
 
 export function LandingMotion() {
   useEffect(() => {
-    document.dispatchEvent(new Event("pane:landing"));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.setAttribute("data-revealed", "");
-        observer.unobserve(entry.target);
+    const page = document.querySelector<HTMLElement>("[data-landing-motion]");
+    if (!page) return;
+    const hero = page.querySelector<HTMLElement>(".hero-editorial");
+    const heroSequence = page.querySelector<HTMLElement>(".hero-sequence");
+    const gallery = page.querySelector<HTMLElement>(".gallery-sequence");
+    const workflow = page.querySelector<HTMLElement>(".workflow-section");
+    const footer = document.querySelector<HTMLElement>(".site-footer");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let displayedScroll = window.scrollY;
+    let lastFrame = 0;
+
+    function update(now: number) {
+      frame = 0;
+      if (!page) return;
+      const enabled = !motion.matches && document.documentElement.dataset.motion !== "off";
+      page.toggleAttribute("data-scroll-motion", enabled);
+      footer?.toggleAttribute("data-scroll-motion", enabled);
+      const track = gallery?.querySelector<HTMLElement>(".published-carousel");
+      if (!enabled) {
+        displayedScroll = window.scrollY;
+        lastFrame = 0;
+        track?.dispatchEvent(new CustomEvent("pane:gallery-scroll", { detail: null }));
+        return;
       }
-    }, { threshold: 0.18, rootMargin: "0px 0px -5% 0px" });
-    document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+      const targetScroll = window.scrollY;
+      const dt = lastFrame ? Math.min(now - lastFrame, 35) : 16.67;
+      lastFrame = now;
+      // Only the visual layers ease toward scroll. Native page position stays untouched.
+      displayedScroll = Math.max(targetScroll - 115, Math.min(targetScroll + 115, displayedScroll));
+      displayedScroll += (targetScroll - displayedScroll) * (1 - Math.exp(-dt / 78));
+      if (Math.abs(displayedScroll - targetScroll) < .4) displayedScroll = targetScroll;
+      const lag = targetScroll - displayedScroll;
+      const viewport = window.innerHeight;
+      const heroBox = heroSequence?.getBoundingClientRect();
+      const headingBox = gallery?.parentElement?.getBoundingClientRect();
+      const galleryBox = gallery?.getBoundingClientRect();
+      const workflowBox = workflow?.getBoundingClientRect();
+      const footerBox = footer?.getBoundingClientRect();
+      const pinned = gallery?.querySelector<HTMLElement>(".gallery-pin");
+      const pinTop = pinned ? Number.parseFloat(getComputedStyle(pinned).top) || 0 : 0;
+      const pinDistance = pinned && galleryBox ? galleryBox.height - pinned.offsetHeight : 0;
+      const rotation = galleryBox
+        ? pinDistance > 24
+          ? progress(-galleryBox.top + pinTop - lag, 0, pinDistance)
+          : progress(-galleryBox.top - lag, -viewport * .7, Math.max(0, galleryBox.height - viewport * .25))
+        : 0;
+      const assembly = galleryBox ? progress(-galleryBox.top - lag, -viewport * .88, -Math.max(0, pinTop)) : 1;
+      const exit = galleryBox ? progress(galleryBox.bottom + lag, viewport * .78, viewport * .14) : 0;
+
+      const heroTravel = heroBox ? progress(-heroBox.top - lag, 0, heroBox.height * .58) : 0;
+      hero?.style.setProperty("--hero-travel", String(heroTravel));
+      hero?.style.setProperty("--hero-release", String(progress(heroTravel, .25, 1)));
+      gallery?.parentElement?.style.setProperty("--gallery-lead", String(headingBox ? progress(-headingBox.top - lag, -viewport * .92, -viewport * .3) : 1));
+      gallery?.style.setProperty("--gallery-assembly", String(assembly));
+      gallery?.style.setProperty("--gallery-exit", String(exit));
+      track?.dispatchEvent(new CustomEvent("pane:gallery-scroll", { detail: rotation }));
+      workflow?.style.setProperty("--workflow-progress", String(workflowBox ? progress(-workflowBox.top - lag, -viewport * .9, viewport * .16) : 1));
+      footer?.style.setProperty("--footer-progress", String(footerBox ? progress(-footerBox.top - lag, -viewport * .92, -viewport * .26) : 1));
+      if (lag) schedule();
+      else lastFrame = 0;
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(page);
+    if (gallery) observer?.observe(gallery);
+    const preferences = new MutationObserver(schedule);
+    preferences.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("pane:gallery-ready", schedule);
+    page.addEventListener("focusin", schedule);
+    page.addEventListener("focusout", schedule);
+    motion.addEventListener("change", schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      preferences.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pane:gallery-ready", schedule);
+      page.removeEventListener("focusin", schedule);
+      page.removeEventListener("focusout", schedule);
+      motion.removeEventListener("change", schedule);
+      page.removeAttribute("data-scroll-motion");
+      footer?.removeAttribute("data-scroll-motion");
+    };
   }, []);
-  return <Script type="module" src="/assets/pane-motion.mjs" strategy="afterInteractive"/>;
+
+  return null;
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { LandingMotion } from "@/components/landing-visual";
 import { PublishedPaneCarousel } from "@/components/published-pane-carousel";
 import { Platform, Profile } from "@/components/profile";
@@ -26,6 +26,11 @@ const steps = [
   { title: "Publish your page", icon: "upRight", copy: "Share your Pane wherever people find you. Update it anytime the links change." },
 ] satisfies { title: string; icon: Glyph; copy: string }[];
 
+const getPublicPanes = cache(async () => {
+  await io();
+  return listPublicPanes().catch(() => null);
+});
+
 async function HomeAccountLinks({ area }: { area: "header" | "primary" | "demo" | "footer" | "nav" }) {
   const signedIn = Boolean(await accountId());
   if (area === "primary") return <Action href={signedIn ? "/studio" : "/start"} arrow>{signedIn ? "Open Studio" : "Create your Pane"}</Action>;
@@ -39,8 +44,7 @@ async function HomeAccountLinks({ area }: { area: "header" | "primary" | "demo" 
 }
 
 async function PublishedGallery() {
-  await io();
-  const panes = await listPublicPanes().catch(() => null);
+  const panes = await getPublicPanes();
   if (!panes?.length) return <p className="gallery-status">{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
 
   return <PublishedPaneCarousel panes={panes.map((pane) => ({
@@ -65,13 +69,14 @@ export default function Home() {
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" data-landing-motion>
+      <div className="hero-sequence">
       <section className="hero hero-editorial" data-enter="" aria-labelledby="hero-title">
         <div className="wrap">
           <div className="hero-copy hero__text">
             <h1 id="hero-title" data-enter-whole="">
-              <span>One page.<span className="hero-canvas-mark" aria-hidden="true"><Mark size={56}/></span></span>
-              <span>All your links.</span>
+              <span className="hero-line"><span>One page.<span className="hero-canvas-mark" aria-hidden="true"><Mark size={56}/></span></span></span>
+              <span className="hero-line"><span>All your links.</span></span>
             </h1>
             <p className="hero-description hero__lead">Give your work, socials, and community one home. Make it yours, then share one link.</p>
             <div className="hero-actions btn-row">
@@ -79,8 +84,10 @@ export default function Home() {
               <Link href="#examples" className="btn btn--secondary hero-gallery-link">Explore Panes<Icon name="down" size={17}/></Link>
             </div>
           </div>
+
         </div>
       </section>
+      </div>
 
       <section className="section gallery-section" id="examples" aria-labelledby="gallery-title">
         <div className="wrap">
@@ -88,7 +95,11 @@ export default function Home() {
             <h2 id="gallery-title" data-reveal="heading">A page for what you do.</h2>
             <p data-reveal="detail">Explore public pages made and published with Pane.</p>
           </div>
-          <Suspense fallback={<p className="gallery-status" role="status">Loading published Panes…</p>}><PublishedGallery/></Suspense>
+          <div className="gallery-sequence">
+            <div className="gallery-pin">
+              <Suspense fallback={<p className="gallery-status" role="status">Loading published Panes…</p>}><PublishedGallery/></Suspense>
+            </div>
+          </div>
         </div>
       </section>
 
