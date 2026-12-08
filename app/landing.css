@@ -187,26 +187,33 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
   .footer-bottom nav { font-size: 12px; gap: 8px; }
 }
 
-.published-carousel { --pane-width: min(70vw, 330px); --pane-height: clamp(320px, 68vw, 440px); }
-.published-carousel-stage { display: grid; place-items: center; min-height: var(--pane-height); perspective: 950px; overflow: clip; padding: 10px 0; }
-.published-carousel-pane { position: relative; grid-area: 1 / 1; width: var(--pane-width); height: var(--pane-height); transform: translateX(0) rotateY(0); z-index: 2; }
+.published-carousel { --pane-width: min(72vw, 330px); --pane-height: clamp(320px, 68vw, 440px); }
+.published-carousel-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; min-height: var(--pane-height); perspective: 950px; overflow: clip; padding: 12px 6px; }
+.published-carousel-pane { position: relative; width: var(--pane-width); height: var(--pane-height); }
 .published-carousel-preview { width: 100%; height: 100%; overflow: hidden; border-radius: 18px; }
 .published-carousel-preview > .profile { min-height: 100%; }
-.published-carousel-pane[data-offset="-1"], .published-carousel-pane[data-offset="1"] { z-index: 1; opacity: .76; }
-.published-carousel-pane[data-offset="-1"] { transform: translateX(-81%) rotateY(21deg) scale(.87); }
-.published-carousel-pane[data-offset="1"] { transform: translateX(81%) rotateY(-21deg) scale(.87); }
 .published-carousel-link { position: absolute; inset: 0; border-radius: 18px; }
-.published-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
-.published-carousel-controls .icon-button { border: 0; background: #eef1f7; color: #23386f; }
-.published-carousel-count { min-width: 38px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; text-align: center; }
-.published-carousel-pause { min-height: 44px; padding-inline: 10px; border: 0; border-radius: 8px; background: transparent; color: #23386f; font-size: 13px; font-weight: 600; }
-.published-carousel-pause:hover { background: #eef1f7; }
-@media (prefers-reduced-motion: reduce) {
-  .published-carousel-pause { display: none; }
-}
-html[data-motion="off"] .published-carousel-pause { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .published-carousel[data-entered="true"] .published-carousel-stage { animation: pane-gallery-arrive 670ms cubic-bezier(.22, 1, .36, 1) both; }
-  html:not([data-motion="off"]) .published-carousel-pane { transition: transform 620ms cubic-bezier(.22, 1, .36, 1), opacity 400ms ease; }
+  html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-stage { display: grid; place-items: center; }
+  html:not([data-motion="off"]) .published-carousel:not(:has(.published-carousel-link:focus-visible)) .published-carousel-pane {
+    grid-area: 1 / 1;
+    animation: pane-gallery-orbit var(--pane-cycle) linear var(--pane-delay) infinite;
+  }
+  html:not([data-motion="off"]) .published-carousel[data-single="true"]:not(:has(.published-carousel-link:focus-visible)) .published-carousel-pane {
+    animation: pane-gallery-solo 6s ease-in-out infinite;
+  }
 }
-@keyframes pane-gallery-arrive { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0; } }
+@keyframes pane-gallery-orbit {
+  0%, 100% { transform: translate3d(0, 0, 42px) rotateY(0); opacity: 1; z-index: 3; }
+  18% { transform: translate3d(-75%, 0, -33px) rotateY(26deg) scale(.9); opacity: .9; z-index: 2; }
+  34% { transform: translate3d(-118%, 0, -190px) rotateY(48deg) scale(.76); opacity: .54; z-index: 1; }
+  45% { transform: translate3d(-72%, 0, -285px) rotateY(60deg) scale(.67); opacity: 0; visibility: hidden; z-index: 0; }
+  55% { transform: translate3d(72%, 0, -285px) rotateY(-60deg) scale(.67); opacity: 0; visibility: hidden; z-index: 0; }
+  66% { transform: translate3d(118%, 0, -190px) rotateY(-48deg) scale(.76); opacity: .54; z-index: 1; }
+  82% { transform: translate3d(75%, 0, -33px) rotateY(-26deg) scale(.9); opacity: .9; z-index: 2; }
+}
+@keyframes pane-gallery-solo {
+  0%, 100% { transform: translate3d(-9px, 4px, 0) rotateY(7deg); }
+  50% { transform: translate3d(9px, -7px, 18px) rotateY(-7deg); }
+}
