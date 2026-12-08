@@ -43,9 +43,10 @@ async function PublishedProfile({ params }: RouteProps) {
   const [themeGround, themeInk] = themes[pane.theme].colors;
   const ground = pane.appearance?.ground ?? themeGround;
   const ink = pane.appearance?.ink ?? themeInk;
-  return <div className="public-page-ground" style={{ background: ground, color: ink }}><main id="main" className="public-page" data-enter="">
-    <div className="public-page-tools"><Share path={domainForSlug(pane.slug) || `/p/${pane.slug}`}/></div>
-    {examples.some((example) => example.slug === pane.slug) ? <Profile pane={pane} publicPage/> :
+  const example = examples.some((entry) => entry.slug === pane.slug);
+  return <div className="public-page-ground" style={{ background: ground, color: ink }}><main id="main" className="public-page" data-example={example || undefined} data-enter="">
+    <div className="public-page-tools">{example && <span className="public-example-label">Example by Pane</span>}<Share path={domainForSlug(pane.slug) || `/p/${pane.slug}`}/></div>
+    {example ? <Profile pane={pane} publicPage/> :
       <PaneMetrics slug={pane.slug}><Profile pane={pane} publicPage/></PaneMetrics>}
   </main></div>;
 }

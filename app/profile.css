@@ -96,6 +96,7 @@ a.profile-link:active { transform: translateY(1px); }
 .public-page { width: min(100%, 430px); margin-inline: auto; min-height: 100svh; padding-bottom: env(safe-area-inset-bottom); }
 .public-page .profile { min-height: 72vh; }
 .public-page-tools { max-width: 600px; padding: 13px clamp(20px, 5vw, 36px) 12px; margin: 0 auto; display: flex; justify-content: flex-end; }
+.public-example-label { margin-right: auto; align-self: center; font-size: 12px; font-weight: 650; }
 .share-control { position: relative; }
 .share-control .icon-button { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 24%, transparent); }
 .share-control .icon-button:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
@@ -190,7 +191,7 @@ a.profile-link:active { transform: translateY(1px); }
 .profile[data-header-layout="banner"] .profile-header .profile-intro > :is(p, .profile-socials) { grid-column: 1 / -1; }
 .profile[data-header-layout="banner"] .profile-header .profile-avatar { display: grid; place-items: center; width: var(--banner-avatar-size); height: var(--banner-avatar-size); border: 3px solid var(--profile-ground); }
 .public-page:has(.profile:is([data-header-layout="hero"], [data-header-layout="banner"])) { position: relative; }
-.public-page:has(.profile:is([data-header-layout="hero"], [data-header-layout="banner"])) .public-page-tools { position: absolute; top: 0; right: 0; z-index: 2; }
+.public-page:not([data-example="true"]):has(.profile:is([data-header-layout="hero"], [data-header-layout="banner"])) .public-page-tools { position: absolute; top: 0; right: 0; z-index: 2; }
 .profile[data-header-layout="cutout"] .profile-avatar { display: grid; place-items: center; width: clamp(110px, 35cqw, 168px); height: auto; aspect-ratio: 4 / 5; border-radius: 50% 50% 13px 13px; }
 .profile[data-header-layout="cutout"] .profile-avatar-edit { border-radius: 50% 50% 13px 13px; }
 .profile[data-header-layout="shape"] .profile-avatar { display: grid; place-items: center; width: clamp(100px, 33cqw, 154px); height: auto; aspect-ratio: 1; border-radius: 38% 62% 51% 49% / 48% 38% 62% 52%; }

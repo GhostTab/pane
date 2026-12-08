@@ -132,6 +132,16 @@ export function readPublic(slug: string) {
   return row?.published ? JSON.parse(String(row.published)) as Pane : null;
 }
 
+export function listPublicPanes(limit: number) {
+  return db().prepare(`
+    SELECT published FROM panes
+    WHERE published IS NOT NULL
+      AND coalesce(json_extract(published, '$.settings.visibility'), 'public') = 'public'
+    ORDER BY account DESC
+    LIMIT ?
+  `).all(limit).map((row) => JSON.parse(String(row.published)) as Pane);
+}
+
 export function recordMetric(slug: string, event: "view" | "session" | "click") {
   const day = new Date().toISOString().slice(0, 10);
   db().prepare(`

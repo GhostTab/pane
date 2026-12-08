@@ -75,6 +75,20 @@ export async function readPublic(slug: string) {
   return parsePane(data?.published);
 }
 
+export async function listPublicPanes(limit = 3): Promise<Pane[]> {
+  if (!usesCloudStorage()) return local.listPublicPanes(limit);
+  const { url, key } = requireConfig();
+  const client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
+  const { data, error } = await client.from("pane_public_pages").select("published")
+    .or("published->settings->>visibility.is.null,published->settings->>visibility.eq.public")
+    .order("slug").limit(limit);
+  if (error) throw error;
+  return (data ?? []).flatMap(({ published }) => {
+    const pane = parsePane(published);
+    return pane && (!pane.settings || pane.settings.visibility === "public") ? [pane] : [];
+  });
+}
+
 export async function recordMetric(slug: string, event: "view" | "session" | "click") {
   if (!usesCloudStorage()) return local.recordMetric(slug, event);
   const { url, key } = requireConfig();

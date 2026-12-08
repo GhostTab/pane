@@ -42,10 +42,10 @@ export function Auth({ mode, initialError }: { mode: keyof typeof copy; initialE
       </main>
       <div className="auth-foot"><Link className="m-link" href="/#examples">See what you can make <Icon name="upRight" size={14}/></Link></div>
     </div>
-    <aside className="auth-art" aria-label="An artist’s Pane">
+    <aside className="auth-art" aria-label="Blender Studio example Pane">
       <div className="auth-orbit" aria-hidden="true"/>
       <div className="app-frame auth-preview" data-visual="app">
-        <BrowserBar slug="mika"/>
+        <BrowserBar slug={examples[0].slug}/>
         <Profile pane={examples[0]} compact/>
       </div>
     </aside>
