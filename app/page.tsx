@@ -8,6 +8,7 @@ import { LandingMotion } from "@/components/landing-visual";
 import { AudienceStudy, ExpressionStudy, StudioStudy } from "@/components/landing-studies";
 import { Profile } from "@/components/profile";
 import { Action, Icon, Mark, ProfileImage } from "@/components/ui";
+import { examples } from "@/lib/examples";
 import { paneSections, visiblePane, type Pane } from "@/lib/pane";
 import { accountId, listPublicPanes } from "@/lib/store";
 
@@ -108,15 +109,30 @@ function ProcessVisual({ kind, pane }: { kind: typeof process[number]["kind"]; p
 
 async function PublishedShowcase({ section }: { section: "effect" | "audience" | "expression" | "features" }) {
   const panes = await getPublicPanes();
+  if (section === "features") {
+    const published = panes ?? [];
+    const publicExamples = [...examples].sort((first, second) => Number(Boolean(second.cover)) - Number(Boolean(first.cover)));
+    const featured = [...published, ...publicExamples.filter((example) => !published.some(({ slug }) => slug === example.slug))].slice(0, 3);
+    const features = ["Typography", "Cover layouts", "Modular blocks"] as const;
+    const previews = featured.map((entry, index): Pane => {
+      if (index === 0) return { ...entry, theme: "black", layout: "classic", appearance: { heading: { family: "Instrument Serif" } } };
+      if (index === 1) return { ...entry, theme: "paper", layout: "editorial", headerLayout: entry.cover ? "banner" : "classic" };
+      return { ...entry, theme: "cosmic", layout: "bento", sections: paneSections(entry).map((group) => ({ ...group, layout: "bento" })) };
+    });
+    return <div className="home-feature-stack">
+      {featured.map((entry, index) => <div key={entry.slug} style={paneBackdrop(entry)}>
+        <Link className="home-feature-label" href={`/p/${entry.slug}`}>
+          {features[index]}
+          <small>{entry.name}{index >= published.length ? " · Pane example" : ""}</small>
+        </Link>
+        <ProfileWindow pane={previews[index]} compact/>
+      </div>)}
+    </div>;
+  }
   if (!panes?.length) return <PaneUnavailable panes={panes}/>;
   const pane = panes.find(({ cover, avatar }) => cover && avatar) ?? panes[0];
   if (section === "audience") return <AudienceStudy panes={panes}/>;
   if (section === "expression") return <ExpressionStudy pane={pane}/>;
-  if (section === "features") return <div className="home-feature-stack" aria-hidden="true">
-    <div style={paneBackdrop(pane)}><span>Typography</span><ProfileWindow pane={{ ...pane, theme: "black", layout: "classic", appearance: { heading: { family: "Instrument Serif" } } }} compact/></div>
-    <div style={paneBackdrop(pane)}><span>Cover layouts</span><ProfileWindow pane={{ ...pane, theme: "paper", layout: "editorial", headerLayout: "hero" }} compact/></div>
-    <div style={paneBackdrop(pane)}><span>Modular blocks</span><ProfileWindow pane={{ ...pane, theme: "cosmic", layout: "bento", headerLayout: "banner", sections: paneSections(pane).map((entry) => ({ ...entry, layout: "bento" })) }} compact/></div>
-  </div>;
   const items = paneSections(pane).filter((entry) => !entry.hidden).flatMap((entry) => entry.items.filter((item) => !item.hidden && item.title)).slice(0, 3);
   const source = pane.cover || pane.avatar;
   return <div className="home-effect-stage">

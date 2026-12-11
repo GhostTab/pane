@@ -56,18 +56,19 @@ export function AudienceStudy({ panes }: { panes: Pane[] }) {
   const [selected, setSelected] = useState(0);
   const preview = useRef<HTMLDivElement>(null);
   usePreviewMotion(preview);
-  const pane = panes[selected] ?? panes[0];
+  const categories = [...new Map(panes.map((pane) => [pane.role, pane])).values()];
+  const pane = categories[selected] ?? categories[0];
   const source = pane.cover || pane.avatar;
   return <div className="home-audience-study">
-    {panes.length > 1 && <div className="home-audience-options" role="group" aria-label="Choose a published Pane">
-      {panes.map(({ name, slug, avatar, cover }, index) => (
-        <button key={slug} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
+    <div className="home-audience-options" role="group" aria-label="Choose a role">
+      {categories.map(({ role, avatar, cover }, index) => (
+        <button key={role} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {(cover || avatar) && <img src={cover || avatar} alt="" width="180" height="108" loading="lazy"/>}
-          <span>{name}</span>
+          <span>{role}</span>
         </button>
       ))}
-    </div>}
+    </div>
     <div className="home-audience-stage">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {source && <img key={source} src={source} width="840" height="620" alt="" loading="lazy"/>}
