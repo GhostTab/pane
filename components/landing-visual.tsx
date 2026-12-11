@@ -15,7 +15,6 @@ export function LandingMotion() {
     const workflow = page.querySelector<HTMLElement>(".workflow-section");
     const expressions = page.querySelector<HTMLElement>("#expressions");
     const canvas = page.querySelector<HTMLElement>("#canvas");
-    const heroPanes = page.querySelector<HTMLElement>(".landing-hero-panes");
     const footer = document.querySelector<HTMLElement>(".site-footer");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -85,11 +84,13 @@ export function LandingMotion() {
 
     function moveHero(event: PointerEvent) {
       if (!hero || event.pointerType !== "mouse" || motion.matches || document.documentElement.dataset.motion === "off") return;
+      const heroPanes = hero.querySelector<HTMLElement>(".landing-hero-panes");
       const bounds = hero.getBoundingClientRect();
       heroPanes?.style.setProperty("--hero-pointer-x", String((event.clientX - bounds.left) / bounds.width - .5));
       heroPanes?.style.setProperty("--hero-pointer-y", String((event.clientY - bounds.top) / bounds.height - .5));
     }
     function resetHero() {
+      const heroPanes = hero?.querySelector<HTMLElement>(".landing-hero-panes");
       heroPanes?.style.removeProperty("--hero-pointer-x");
       heroPanes?.style.removeProperty("--hero-pointer-y");
     }

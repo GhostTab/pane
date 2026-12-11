@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Pane } from "@/lib/pane";
+import Link from "next/link";
+import { paneSections, type Pane } from "@/lib/pane";
 import { Profile } from "./profile";
 import { usePreviewMotion } from "./use-preview-motion";
 
 const designs = [
-  { name: "Index", detail: "A quiet list with a centered introduction.", layout: "classic", headerLayout: "classic", theme: "black", section: "list" },
-  { name: "Field Journal", detail: "A full-width photograph with a serif title and a leading story.", layout: "editorial", headerLayout: "hero", theme: "paper", section: "featured" },
-  { name: "Contact Sheet", detail: "An offset portrait and a modular grid of links.", layout: "bento", headerLayout: "banner", theme: "cosmic", section: "bento" },
+  { name: "Index", detail: "Centered portrait, a short bio, and a clean list of links.", layout: "classic", headerLayout: "classic", theme: "black", section: "list" },
+  { name: "Field Journal", detail: "A full-bleed portrait with a serif headline and a featured lead.", layout: "editorial", headerLayout: "hero", theme: "paper", section: "featured" },
+  { name: "Contact Sheet", detail: "A wide banner, offset portrait, and modular grid.", layout: "bento", headerLayout: "banner", theme: "cosmic", section: "bento" },
 ] as const;
 
 export function ExpressionStudy({ pane }: { pane: Pane }) {
@@ -31,16 +32,21 @@ export function ExpressionStudy({ pane }: { pane: Pane }) {
   const design = designs[index];
   const specimen: Pane = {
     ...pane, theme: design.theme, layout: design.layout, headerLayout: design.headerLayout,
-    appearance: index === 1 ? pane.appearance : undefined,
-    sections: pane.sections?.map((section) => ({ ...section, layout: design.section })),
+    avatar: pane.avatar || pane.cover,
+    cover: pane.cover || pane.avatar,
+    appearance: index === 1 ? { heading: { family: "Instrument Serif" } } : undefined,
+    sections: paneSections(pane).map((section) => ({ ...section, layout: design.section })),
   };
   return <div className="expression-study" ref={study}>
     <div className="expression-controls">
       <div role="group" aria-label="Profile composition">
-        {designs.map(({ name }, position) => <button type="button" key={name} aria-pressed={position === index}
-          onClick={() => { manual.current = true; setIndex(position); }}>{name}</button>)}
+        {designs.map(({ name, layout }, position) => <button type="button" key={name} aria-pressed={position === index}
+          onClick={() => { manual.current = true; setIndex(position); }}>
+          <span className="expression-diagram" data-layout={layout} aria-hidden="true"><i/><b/><b/></span>{name}
+        </button>)}
       </div>
       <p>{design.detail}</p>
+      <Link className="m-link" href={`/p/${pane.slug}`}>View {pane.name}’s published Pane</Link>
     </div>
     <div className="expression-preview" ref={preview} inert><Profile pane={specimen}/></div>
   </div>;

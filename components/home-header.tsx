@@ -67,7 +67,8 @@ export function HomeHeader({ studioLink, actions }: { studioLink: ReactNode; act
       <Brand className="nav__logo"/>
       <button type="button" ref={trigger} className="site-menu-toggle" aria-expanded={open} aria-controls="home-navigation"
         aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen((value) => !value)}>
-        <span aria-hidden="true"><i/><i/></span>
+        <span className="site-menu-label" aria-hidden="true">{open ? "Close" : "Menu"}</span>
+        <span className="site-menu-icon" aria-hidden="true"><i/><i/></span>
       </button>
       <nav id="home-navigation" aria-label="Main navigation" className="site-nav nav-centre" onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a")) {

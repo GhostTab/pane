@@ -6,9 +6,8 @@ import { HomeHeader } from "@/components/home-header";
 import { LandingMotion } from "@/components/landing-visual";
 import { ExpressionStudy, StudioStudy } from "@/components/landing-studies";
 import { PublishedPaneCarousel } from "@/components/published-pane-carousel";
-import { Platform, Profile } from "@/components/profile";
-import { Action, Icon, Mark } from "@/components/ui";
-import { examples } from "@/lib/examples";
+import { Profile } from "@/components/profile";
+import { Action, Icon } from "@/components/ui";
 import type { Pane } from "@/lib/pane";
 import { accountId, listPublicPanes } from "@/lib/store";
 
@@ -28,10 +27,27 @@ const getPublicPanes = cache(async () => {
   return listPublicPanes(12).catch(() => null);
 });
 
-const studyPane: Pane = {
-  ...examples[1], avatar: "/images/nasa-blue-marble.jpg",
-  appearance: { heading: { family: "Instrument Serif" } },
-};
+async function HeroPanes() {
+  const panes = (await getPublicPanes())?.slice(0, 3);
+  if (!panes?.length) return null;
+  return <div className="landing-hero-panes" data-count={panes.length}>
+    {panes.map((pane) => <div key={pane.slug}>
+      <div inert><Profile pane={pane} compact/></div>
+      <Link className="landing-hero-pane-link" aria-label={`Open ${pane.name}’s Pane`} href={`/p/${pane.slug}`}/>
+    </div>)}
+  </div>;
+}
+
+async function PublishedSpecimen({ section }: { section: "expression" | "canvas" }) {
+  const panes = await getPublicPanes();
+  const pane = panes?.find((entry) => entry.avatar && entry.cover) ?? panes?.[0];
+  if (!pane) return <p className="gallery-status">{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
+  if (section === "expression") return <ExpressionStudy pane={pane}/>;
+  return <figure className="canvas-profile">
+    <div className="canvas-preview" inert><Profile pane={pane}/></div>
+    <figcaption><Link href={`/p/${pane.slug}`}>{pane.name}’s Pane <Icon name="upRight" size={16}/></Link></figcaption>
+  </figure>;
+}
 
 function PaneExhibit({ pane }: { pane: Pane }) {
   return <article className="pane-exhibit">
@@ -97,9 +113,7 @@ export default function Home() {
               <Link href="#examples" className="btn btn--secondary hero-gallery-link">Explore Panes<Icon name="down" size={17}/></Link>
             </div>
           </div>
-          <div className="landing-hero-panes" aria-hidden="true" inert>
-            {[examples[0], examples[1], examples[2]].map((pane) => <div key={pane.slug}><Profile pane={pane} compact/></div>)}
-          </div>
+          <Suspense><HeroPanes/></Suspense>
         </div>
       </section>
       </div>
@@ -121,7 +135,7 @@ export default function Home() {
       <section className="section expression-section" id="expressions" aria-labelledby="expression-title">
         <div className="wrap">
           <h2 id="expression-title">One person. Infinite expressions.</h2>
-          <ExpressionStudy pane={studyPane}/>
+          <Suspense><PublishedSpecimen section="expression"/></Suspense>
         </div>
       </section>
 
@@ -129,14 +143,7 @@ export default function Home() {
         <div className="wrap canvas-layout">
           <div><h2 id="canvas-title">Everything you are, without fitting into a box.</h2>
             <p>Put the work, the playlist, and the places people can find you on the same page.</p></div>
-          <div className="canvas-profile">
-            <div className="canvas-profile-title"><Mark size={19}/> An open notebook</div>
-            <div className="canvas-art" role="img" aria-label="Illustrated mountain landscape"/>
-            <p className="canvas-note">Field notes on the things I make and the places I go.</p>
-            <div className="canvas-media"><Platform url="https://youtube.com"/> Field journal</div>
-            <div className="canvas-media"><Platform url="https://spotify.com"/> On repeat</div>
-            <div className="canvas-media"><Platform url="https://instagram.com"/> Behind the scenes</div>
-          </div>
+          <Suspense><PublishedSpecimen section="canvas"/></Suspense>
         </div>
       </section>
 
