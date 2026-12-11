@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { paneSections, type Pane } from "@/lib/pane";
+import { Icon } from "./ui";
 import { Profile } from "./profile";
 import { usePreviewMotion } from "./use-preview-motion";
 
@@ -46,9 +47,35 @@ export function ExpressionStudy({ pane }: { pane: Pane }) {
         </button>)}
       </div>
       <p>{design.detail}</p>
-      <Link className="m-link" href={`/p/${pane.slug}`}>View {pane.name}’s published Pane</Link>
     </div>
     <div className="expression-preview" ref={preview} inert><Profile pane={specimen}/></div>
+  </div>;
+}
+
+export function AudienceStudy({ panes }: { panes: Pane[] }) {
+  const [selected, setSelected] = useState(0);
+  const preview = useRef<HTMLDivElement>(null);
+  usePreviewMotion(preview);
+  const pane = panes[selected] ?? panes[0];
+  const source = pane.cover || pane.avatar;
+  return <div className="home-audience-study">
+    {panes.length > 1 && <div className="home-audience-options" role="group" aria-label="Choose a published Pane">
+      {panes.map(({ name, slug, avatar, cover }, index) => (
+        <button key={slug} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {(cover || avatar) && <img src={cover || avatar} alt="" width="180" height="108" loading="lazy"/>}
+          <span>{name}</span>
+        </button>
+      ))}
+    </div>}
+    <div className="home-audience-stage">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {source && <img key={source} src={source} width="840" height="620" alt="" loading="lazy"/>}
+      <div className="home-audience-name"><strong>{pane.name}</strong><span>{pane.role}</span>
+        <Link className="btn btn--secondary" href={`/p/${pane.slug}`}>View published Pane <Icon name="upRight" size={16}/></Link>
+      </div>
+      <div className="home-profile-window" ref={preview} inert><Profile pane={pane} compact/></div>
+    </div>
   </div>;
 }
 

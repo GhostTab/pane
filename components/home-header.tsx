@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Brand } from "./ui";
 
 const sections = [
-  { id: "examples", label: "Examples" },
+  { id: "examples", label: "For you" },
   { id: "how-it-works", label: "How it works" },
+  { id: "discover", label: "Community" },
 ];
 
 export function HomeHeader({ studioLink, actions }: { studioLink: ReactNode; actions: ReactNode }) {
@@ -18,6 +19,9 @@ export function HomeHeader({ studioLink, actions }: { studioLink: ReactNode; act
   useEffect(() => {
     const element = header.current;
     if (!element) return;
+    const hero = document.querySelector(".home-hero");
+    const footer = document.querySelector(".home-footer");
+    const dock = document.querySelector(".home-scroll-dock");
     let frame = 0;
     let compact = false;
     const headings = sections.map(({ id }) => document.getElementById(id));
@@ -26,14 +30,22 @@ export function HomeHeader({ studioLink, actions }: { studioLink: ReactNode; act
       const next = window.scrollY > (compact ? 12 : 32);
       if (next !== compact) element?.toggleAttribute("data-compact", next);
       compact = next;
+      const heroBounds = hero?.getBoundingClientRect();
+      const footerBounds = footer?.getBoundingClientRect();
+      const pastIntro = Boolean(heroBounds && heroBounds.top < -innerHeight * .62);
+      const atFooter = Boolean(footerBounds && footerBounds.top < innerHeight * .72);
+      element?.toggleAttribute("data-docked", pastIntro && !atFooter);
+      dock?.toggleAttribute("data-visible", pastIntro && !atFooter);
       const current = headings.findLast((section) => section && section.getBoundingClientRect().top <= 120);
       setActive(current?.id ?? "");
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     update();
     return () => {
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
   }, []);

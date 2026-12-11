@@ -1,187 +1,208 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
 import { cache, Suspense } from "react";
 import { HomeHeader } from "@/components/home-header";
 import { LandingMotion } from "@/components/landing-visual";
-import { ExpressionStudy, StudioStudy } from "@/components/landing-studies";
-import { PublishedPaneCarousel } from "@/components/published-pane-carousel";
+import { AudienceStudy, ExpressionStudy, StudioStudy } from "@/components/landing-studies";
 import { Profile } from "@/components/profile";
-import { Action, Icon } from "@/components/ui";
-import type { Pane } from "@/lib/pane";
+import { Action, Icon, Mark, ProfileImage } from "@/components/ui";
+import { paneSections, visiblePane, type Pane } from "@/lib/pane";
 import { accountId, listPublicPanes } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: { absolute: "Pane — A page for all your links" },
-  description: "Build a personal link-in-bio homepage for your work, socials, and community. Make it yours in Pane Studio, then share one URL.",
-  openGraph: {
-    title: "Pane — A page for all your links",
-    description: "Build a personal link-in-bio homepage, make it yours, and share one URL.",
-    type: "website",
-    images: [{ url: "/images/mika-cover.webp", alt: "Illustrated landscape on an artist’s Pane" }],
-  },
+  title: { absolute: "Pane — Your world, in one Pane" },
+  description: "Bring your links, work, and interests together on a personal page you can make your own.",
 };
 
 const getPublicPanes = cache(async () => {
   await io();
-  return listPublicPanes(12).catch(() => null);
+  return listPublicPanes(12).then((panes) => panes.map(visiblePane)).catch(() => null);
 });
 
-async function HeroPanes() {
-  const panes = (await getPublicPanes())?.slice(0, 3);
+async function AccountLinks({ area }: { area: "header" | "primary" | "studio" | "footer" | "mobile" }) {
+  const signedIn = Boolean(await accountId());
+  if (area === "mobile") return signedIn ? null : <Link className="site-nav-signin" href="/signin">Sign in</Link>;
+  if (area === "studio") return <Link href={signedIn ? "/studio" : "/studio/demo?blank=1"}>Studio</Link>;
+  if (area === "footer") return <Link href={signedIn ? "/studio" : "/signin"}>{signedIn ? "Open Studio" : "Sign in"}</Link>;
+  return <>
+    {area === "header" && !signedIn && <Link href="/signin">Sign in</Link>}
+    <Action href={signedIn ? "/studio" : "/start"} arrow={area === "primary"}>{signedIn ? "Open Studio" : "Create your Pane"}</Action>
+  </>;
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return <p className="home-label"><Mark size={14}/>{children}</p>;
+}
+
+function ProfileWindow({ pane, compact = false }: { pane: Pane; compact?: boolean }) {
+  return <div className="home-profile-window" inert><Profile pane={pane} compact={compact}/></div>;
+}
+
+function PaneUnavailable({ panes }: { panes: Pane[] | null }) {
+  return <p>{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
+}
+
+function paneBackdrop(pane: Pane): CSSProperties | undefined {
+  const image = pane.cover || pane.avatar;
+  return image ? { "--pane-editorial-image": `url(${JSON.stringify(image)})` } as CSSProperties : undefined;
+}
+
+async function Community() {
+  const panes = await getPublicPanes();
+  if (!panes?.length) return <PaneUnavailable panes={panes}/>;
+  const cards = (entries: Pane[]) => entries.map((pane) => <article className="home-community-card" key={pane.slug}>
+    <ProfileWindow pane={pane} compact/>
+    <Link href={`/p/${pane.slug}`}><span><strong>{pane.name}</strong><small>{pane.role}</small></span><Icon name="upRight" size={20}/></Link>
+  </article>);
+  return <>
+    <div className="home-community-grid">{cards(panes.slice(0, 3))}</div>
+    {panes.length > 3 && <details className="home-community-more"><summary>Explore more published Panes</summary><div className="home-community-grid">{cards(panes.slice(3))}</div></details>}
+  </>;
+}
+
+async function HeroFan() {
+  const panes = await getPublicPanes();
   if (!panes?.length) return null;
-  return <div className="landing-hero-panes" data-count={panes.length}>
-    {panes.map((pane) => <div key={pane.slug}>
-      <div inert><Profile pane={pane} compact/></div>
-      <Link className="landing-hero-pane-link" aria-label={`Open ${pane.name}’s Pane`} href={`/p/${pane.slug}`}/>
+  const seen = new Set<string>();
+  const unique = (entries: { pane: Pane; image: string }[]) => entries.filter(({ image, pane }) => {
+    const key = image || pane.slug;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const slides = unique(panes.map((pane) => ({ pane, image: pane.cover || pane.avatar })).concat(
+    panes.flatMap((pane) => [pane.avatar, ...paneSections(pane).filter((section) => !section.hidden)
+      .flatMap((section) => section.items.filter((item) => !item.hidden).map((item) => item.kind === "image" ? item.image : item.metadata?.image))]
+      .filter((image): image is string => Boolean(image)).map((image) => ({ pane, image }))),
+  )).slice(0, 5);
+  const slots = [[3], [2, 4], [2, 3, 4], [1, 2, 4, 5], [1, 2, 3, 4, 5]][slides.length - 1];
+  return <div className="home-hero-fan">
+    {slides.map(({ pane, image }, index) => <div className="home-fan-panel" data-slot={slots[index]} key={image || pane.slug}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {image ? <img className="home-fan-live-image" src={image} alt="" width="512" height="640"/> : <ProfileWindow pane={pane} compact/>}
+      <Link href={`/p/${pane.slug}`} aria-label={`Open ${pane.name}’s published Pane`}/>
     </div>)}
   </div>;
 }
 
-async function PublishedSpecimen({ section }: { section: "expression" | "canvas" }) {
+const process = [
+  { title: "Create your Pane.", copy: "Start with a name, a short bio, and a photo.", kind: "create" },
+  { title: "Make it yours.", copy: "Arrange your blocks and choose how the page looks.", kind: "design" },
+  { title: "Publish your world.", copy: "When the preview feels right, publish your page.", kind: "publish" },
+  { title: "Share anywhere.", copy: "Put your Pane link in a bio, email signature, or wherever people find you.", kind: "share" },
+] as const;
+
+function ProcessVisual({ kind, pane }: { kind: typeof process[number]["kind"]; pane: Pane }) {
+  if (kind === "create") return <div className="home-process-create" aria-hidden="true">
+    <ProfileImage source={pane.avatar} name={pane.name} width={120}/>
+    <div><span>Display name</span><strong>{pane.name}</strong>{pane.bio && <><span>Bio</span><strong>{pane.bio}</strong></>}</div>
+  </div>;
+  if (kind === "design") return <ProfileWindow pane={{ ...pane, theme: "cosmic", layout: "bento", headerLayout: "banner" }} compact/>;
+  if (kind === "publish") return <ProfileWindow pane={pane} compact/>;
+  return <div className="home-process-share"><Mark size={34}/><p>{pane.name}’s Pane</p>
+    <Link href={`/p/${pane.slug}`} className="btn btn--secondary">/p/{pane.slug}<Icon name="upRight" size={16}/></Link>
+  </div>;
+}
+
+async function PublishedShowcase({ section }: { section: "effect" | "audience" | "expression" | "features" }) {
   const panes = await getPublicPanes();
-  const pane = panes?.find((entry) => entry.avatar && entry.cover) ?? panes?.[0];
-  if (!pane) return <p className="gallery-status">{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
+  if (!panes?.length) return <PaneUnavailable panes={panes}/>;
+  const pane = panes.find(({ cover, avatar }) => cover && avatar) ?? panes[0];
+  if (section === "audience") return <AudienceStudy panes={panes}/>;
   if (section === "expression") return <ExpressionStudy pane={pane}/>;
-  return <figure className="canvas-profile">
-    <div className="canvas-preview" inert><Profile pane={pane}/></div>
-    <figcaption><Link href={`/p/${pane.slug}`}>{pane.name}’s Pane <Icon name="upRight" size={16}/></Link></figcaption>
-  </figure>;
+  if (section === "features") return <div className="home-feature-stack" aria-hidden="true">
+    <div style={paneBackdrop(pane)}><span>Typography</span><ProfileWindow pane={{ ...pane, theme: "black", layout: "classic", appearance: { heading: { family: "Instrument Serif" } } }} compact/></div>
+    <div style={paneBackdrop(pane)}><span>Cover layouts</span><ProfileWindow pane={{ ...pane, theme: "paper", layout: "editorial", headerLayout: "hero" }} compact/></div>
+    <div style={paneBackdrop(pane)}><span>Modular blocks</span><ProfileWindow pane={{ ...pane, theme: "cosmic", layout: "bento", headerLayout: "banner", sections: paneSections(pane).map((entry) => ({ ...entry, layout: "bento" })) }} compact/></div>
+  </div>;
+  const items = paneSections(pane).filter((entry) => !entry.hidden).flatMap((entry) => entry.items.filter((item) => !item.hidden && item.title)).slice(0, 3);
+  const source = pane.cover || pane.avatar;
+  return <div className="home-effect-stage">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {source && <img className="home-effect-image" src={source} alt="" width="400" height="280" loading="lazy"/>}
+    {items.length > 0 && <div className="home-effect-slips" aria-hidden="true">{items.map((item) => <span key={item.id}><Icon name="link"/> {item.title}</span>)}</div>}
+    <ProfileWindow pane={pane} compact/>
+  </div>;
 }
 
-function PaneExhibit({ pane }: { pane: Pane }) {
-  return <article className="pane-exhibit">
-    <div className="pane-exhibit-preview" inert><Profile pane={pane} compact/></div>
-    <Link className="pane-exhibit-link" href={`/p/${pane.slug}`}>
-      <span><strong>{pane.name}</strong><small>{pane.role}</small></span><Icon name="upRight" size={18}/>
-    </Link>
-  </article>;
-}
-
-async function HomeAccountLinks({ area }: { area: "header" | "primary" | "demo" | "footer" | "nav" }) {
-  const signedIn = Boolean(await accountId());
-  if (area === "primary") return <Action href={signedIn ? "/studio" : "/start"} arrow>{signedIn ? "Open Studio" : "Create your Pane"}</Action>;
-  if (area === "demo") return <Action href={signedIn ? "/studio" : "/studio/demo"} secondary arrow>{signedIn ? "Open Studio" : "Try Studio"}</Action>;
-  if (area === "nav") return <Link href={signedIn ? "/studio" : "/studio/demo"} className="m-link m-link--bare">Studio</Link>;
-  if (area === "footer" || signedIn) return <Link href={signedIn ? "/studio" : "/signin"} className="m-link m-link--bare">{signedIn ? "Open Studio" : "Sign in"}</Link>;
-  return <>
-    <Link href="/signin" className="m-link m-link--bare">Sign in</Link>
-    <Action href="/start">Create your Pane</Action>
-  </>;
-}
-
-async function PublishedGallery() {
-  const panes = await getPublicPanes();
-  if (!panes?.length) return <p className="gallery-status">{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
-
-  return <>
-    <div className="discovery-grid">{panes.slice(0, 3).map((pane) => <PaneExhibit key={pane.slug} pane={pane}/>)}</div>
-    {panes.length > 3 && <details className="discovery-more">
-      <summary>Explore more published Panes</summary>
-      <div className="discovery-grid">{panes.slice(3).map((pane) => <PaneExhibit key={pane.slug} pane={pane}/>)}</div>
-    </details>}
-  </>;
-}
-
-async function FeaturedPanes() {
-  const panes = await getPublicPanes();
-  if (!panes?.length) return <p className="gallery-status">{panes ? "No public Panes to show yet." : "Published Panes are temporarily unavailable."}</p>;
-  return <PublishedPaneCarousel panes={panes.slice(0, 3).map((pane) => ({
-    slug: pane.slug, name: pane.name, preview: <Profile pane={pane}/>,
-  }))}/>;
+async function ProcessSteps() {
+  const pane = (await getPublicPanes())?.[0];
+  return <ol>{process.map(({ title, copy, kind }, index) => <li key={kind} data-home-scene>
+    <span className="home-step-number" aria-hidden="true">0{index + 1}</span>
+    <div><h3>{title}</h3><p>{copy}</p></div>
+    {pane && <div className={`home-step-visual home-step-${kind}`} style={paneBackdrop(pane)}><ProcessVisual kind={kind} pane={pane}/></div>}
+  </li>)}</ol>;
 }
 
 export default function Home() {
   return <>
-    <HomeHeader
-      studioLink={<Suspense><HomeAccountLinks area="nav"/></Suspense>}
-      actions={<Suspense><HomeAccountLinks area="header"/></Suspense>}
-    />
-
-    <main id="main" data-landing-motion>
-      <div className="hero-sequence">
-      <section className="hero hero-editorial" data-enter="" aria-labelledby="hero-title">
-        <div className="wrap landing-hero-grid">
-          <div className="hero-copy hero__text">
-            <h1 id="hero-title" data-enter-whole="">
-              <span className="hero-line"><span>The internet,</span></span>
-              <span className="hero-line"><span>made personal.</span></span>
-            </h1>
-            <p className="hero-description hero__lead">A space for everything that makes you, you.</p>
-            <div className="hero-actions btn-row">
-              <Suspense><HomeAccountLinks area="primary"/></Suspense>
-              <Link href="#examples" className="btn btn--secondary hero-gallery-link">Explore Panes<Icon name="down" size={17}/></Link>
-            </div>
-          </div>
-          <Suspense><HeroPanes/></Suspense>
+    <HomeHeader studioLink={<Suspense><AccountLinks area="studio"/><AccountLinks area="mobile"/></Suspense>} actions={<Suspense><AccountLinks area="header"/></Suspense>}/>
+    <aside className="home-scroll-dock" aria-label="Quick actions">
+      <Suspense><AccountLinks area="primary"/></Suspense>
+      <Link href="#how-it-works">See how it works</Link>
+    </aside>
+    <main id="main" className="pane-home" data-landing-motion>
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="wrap home-hero-copy">
+          <SectionLabel>Personal website studio</SectionLabel>
+          <h1 id="home-title"><span><span>Your world,</span></span><span><span>in one Pane.</span></span></h1>
+          <p>Everything you create, love, and share, brought together in a space that’s uniquely yours.</p>
+          <Suspense><AccountLinks area="primary"/></Suspense>
         </div>
+        <Suspense fallback={<div className="home-hero-fan" aria-hidden="true"/>}><HeroFan/></Suspense>
       </section>
-      </div>
 
-      <section className="section gallery-section" id="examples" aria-labelledby="gallery-title">
+      <section className="wrap home-effect home-section" data-home-scene aria-labelledby="effect-title">
+        <div className="home-editorial-heading">
+          <SectionLabel>The Pane Effect</SectionLabel>
+          <div><h2 id="effect-title">From everywhere to one place. <span>Bring your work, links, and media together on a page that feels like you.</span></h2></div>
+        </div>
+        <Suspense><PublishedShowcase section="effect"/></Suspense>
+      </section>
+
+      <section className="home-audience home-section" id="examples" data-home-scene aria-labelledby="audience-title">
         <div className="wrap">
-          <div className="section-lead section-head grid">
-            <h2 id="gallery-title" data-reveal="heading">A page for what you do.</h2>
-            <p data-reveal="detail">Explore public pages made and published with Pane.</p>
-          </div>
-          <div className="gallery-sequence">
-            <div className="gallery-pin">
-              <Suspense fallback={<p className="gallery-status" role="status">Loading published Panes…</p>}><FeaturedPanes/></Suspense>
-            </div>
-          </div>
+          <SectionLabel>A page for what you do</SectionLabel>
+          <h2 id="audience-title">Made for every personality.</h2>
+          <Suspense><PublishedShowcase section="audience"/></Suspense>
         </div>
       </section>
 
-      <section className="section expression-section" id="expressions" aria-labelledby="expression-title">
+      <section className="wrap home-section home-process" id="how-it-works" aria-labelledby="process-title">
+        <div className="home-editorial-heading"><SectionLabel>How it works</SectionLabel><h2 id="process-title">From a blank page to a place of your own.</h2></div>
+        <Suspense><ProcessSteps/></Suspense>
+      </section>
+
+      <section className="home-freedom home-section" id="expressions" data-home-scene aria-labelledby="freedom-title">
+        <div className="wrap"><SectionLabel>Creative freedom</SectionLabel><h2 id="freedom-title">Same you. Different expression.</h2>
+          <Suspense><PublishedShowcase section="expression"/></Suspense>
+        </div>
+      </section>
+
+      <section className="wrap home-section home-studio" id="studio-features" data-home-scene aria-labelledby="studio-title">
+        <div className="home-editorial-heading"><SectionLabel>Studio features</SectionLabel>
+          <div><h2 id="studio-title">See the page as you make it.</h2><p>Try themes, typography, and individual block settings in the live editor. The preview changes as you work.</p></div>
+        </div>
+        <Suspense><PublishedShowcase section="features"/></Suspense>
+        <details className="home-studio-details"><summary>Try the live editor</summary><StudioStudy/></details>
+        <Link className="btn btn--secondary" href="/studio/demo?blank=1">Open the Studio demo <Icon name="upRight" size={16}/></Link>
+      </section>
+
+      <section className="home-community home-section" id="discover" data-home-scene aria-labelledby="community-title">
         <div className="wrap">
-          <h2 id="expression-title">One person. Infinite expressions.</h2>
-          <Suspense><PublishedSpecimen section="expression"/></Suspense>
+          <div className="home-editorial-heading"><SectionLabel>Explore the community</SectionLabel><h2 id="community-title">Out in the world.</h2></div>
+          <Suspense fallback={<p role="status">Loading published Panes…</p>}><Community/></Suspense>
         </div>
       </section>
-
-      <section className="section canvas-section" id="canvas" aria-labelledby="canvas-title">
-        <div className="wrap canvas-layout">
-          <div><h2 id="canvas-title">Everything you are, without fitting into a box.</h2>
-            <p>Put the work, the playlist, and the places people can find you on the same page.</p></div>
-          <Suspense><PublishedSpecimen section="canvas"/></Suspense>
-        </div>
-      </section>
-
-      <section className="section workflow-section landing-behind" id="how-it-works" aria-labelledby="workflow-title">
-        <div className="wrap">
-          <div className="section-lead section-head grid">
-            <h2 id="workflow-title">Behind the creation.</h2>
-            <p>Start with a blank Pane. Add a block, move it around, or change the whole layout in the live editor.</p>
-          </div>
-          <StudioStudy/>
-          <Suspense><HomeAccountLinks area="demo"/></Suspense>
-        </div>
-      </section>
-
-      <section className="section discovery-section" id="discover" aria-labelledby="discover-title">
-        <div className="wrap">
-          <div className="section-lead section-head grid">
-            <h2 id="discover-title">Discover something different.</h2>
-            <p>Explore real pages made and published with Pane.</p>
-          </div>
-          <Suspense fallback={<p className="gallery-status" role="status">Loading published Panes…</p>}><PublishedGallery/></Suspense>
-        </div>
-      </section>
-
     </main>
-
-    <footer className="site-footer footer closing">
+    <footer className="site-footer home-footer">
       <div className="wrap">
-        <div className="footer-close">
-          <h2>The internet wasn’t meant to look the same.<br/>Neither were you.</h2>
-          <Suspense><HomeAccountLinks area="primary"/></Suspense>
-        </div>
-        <Link className="landing-wordmark" href="/" aria-label="Pane home">Pane</Link>
-        <div className="footer-bottom">
-          <nav aria-label="Footer navigation">
-            <Link href="#examples" className="m-link m-link--bare">Examples</Link>
-            <Link href="#discover" className="m-link m-link--bare">Discover</Link>
-            <Suspense><HomeAccountLinks area="nav"/><HomeAccountLinks area="footer"/></Suspense>
+        <div className="home-footer-close"><Mark size={48}/><h2>Open a window into your world.</h2><Suspense><AccountLinks area="primary"/></Suspense></div>
+        <div className="home-footer-nav"><Link href="/" className="home-footer-wordmark" aria-label="Pane home">Pane</Link>
+          <nav aria-label="Footer navigation"><Link href="#examples">Examples</Link><Link href="#how-it-works">How it works</Link><Link href="#discover">Community</Link>
+            <Suspense><AccountLinks area="studio"/><AccountLinks area="footer"/></Suspense>
           </nav>
         </div>
       </div>
