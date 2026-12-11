@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
 import { cache, Suspense } from "react";
+import { HomeHeader } from "@/components/home-header";
 import { LandingMotion } from "@/components/landing-visual";
 import { PublishedPaneCarousel } from "@/components/published-pane-carousel";
 import { Platform, Profile } from "@/components/profile";
@@ -54,20 +55,10 @@ async function PublishedGallery() {
 
 export default function Home() {
   return <>
-    <header className="site-header nav nav--centre">
-      <a className="skip-link" href="#main">Skip to content</a>
-      <div className="wrap site-header-inner">
-        <Brand className="nav__logo"/>
-        <nav aria-label="Main navigation" className="site-nav nav-centre">
-          <Link href="#examples" className="m-link m-link--bare">Examples</Link>
-          <Link href="#how-it-works" className="m-link m-link--bare">How it works</Link>
-          <Suspense><HomeAccountLinks area="nav"/></Suspense>
-        </nav>
-        <div className="site-actions nav__actions">
-          <Suspense><HomeAccountLinks area="header"/></Suspense>
-        </div>
-      </div>
-    </header>
+    <HomeHeader
+      studioLink={<Suspense><HomeAccountLinks area="nav"/></Suspense>}
+      actions={<Suspense><HomeAccountLinks area="header"/></Suspense>}
+    />
 
     <main id="main" data-landing-motion>
       <div className="hero-sequence">
