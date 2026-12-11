@@ -13,6 +13,9 @@ export function LandingMotion() {
     const heroSequence = page.querySelector<HTMLElement>(".hero-sequence");
     const gallery = page.querySelector<HTMLElement>(".gallery-sequence");
     const workflow = page.querySelector<HTMLElement>(".workflow-section");
+    const expressions = page.querySelector<HTMLElement>("#expressions");
+    const canvas = page.querySelector<HTMLElement>("#canvas");
+    const heroPanes = page.querySelector<HTMLElement>(".landing-hero-panes");
     const footer = document.querySelector<HTMLElement>(".site-footer");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -60,6 +63,12 @@ export function LandingMotion() {
       const heroTravel = heroBox ? progress(-heroBox.top - lag, 0, heroBox.height * .58) : 0;
       hero?.style.setProperty("--hero-travel", String(heroTravel));
       hero?.style.setProperty("--hero-release", String(progress(heroTravel, .25, 1)));
+      if (expressions) {
+        const bounds = expressions.getBoundingClientRect();
+        const value = progress(-bounds.top - lag, -viewport * .52, Math.max(viewport * .08, bounds.height - viewport * .75));
+        expressions.dispatchEvent(new CustomEvent("pane:expression-progress", { detail: value }));
+      }
+      if (canvas) canvas.style.setProperty("--canvas-progress", String(progress(-canvas.getBoundingClientRect().top - lag, -viewport * .86, -viewport * .1)));
       gallery?.parentElement?.style.setProperty("--gallery-lead", String(headingBox ? progress(-headingBox.top - lag, -viewport * .92, -viewport * .3) : 1));
       gallery?.style.setProperty("--gallery-assembly", String(assembly));
       gallery?.style.setProperty("--gallery-exit", String(exit));
@@ -74,6 +83,17 @@ export function LandingMotion() {
       if (!frame) frame = requestAnimationFrame(update);
     }
 
+    function moveHero(event: PointerEvent) {
+      if (!hero || event.pointerType !== "mouse" || motion.matches || document.documentElement.dataset.motion === "off") return;
+      const bounds = hero.getBoundingClientRect();
+      heroPanes?.style.setProperty("--hero-pointer-x", String((event.clientX - bounds.left) / bounds.width - .5));
+      heroPanes?.style.setProperty("--hero-pointer-y", String((event.clientY - bounds.top) / bounds.height - .5));
+    }
+    function resetHero() {
+      heroPanes?.style.removeProperty("--hero-pointer-x");
+      heroPanes?.style.removeProperty("--hero-pointer-y");
+    }
+
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     observer?.observe(page);
     if (gallery) observer?.observe(gallery);
@@ -85,6 +105,8 @@ export function LandingMotion() {
     page.addEventListener("focusin", schedule);
     page.addEventListener("focusout", schedule);
     motion.addEventListener("change", schedule);
+    hero?.addEventListener("pointermove", moveHero);
+    hero?.addEventListener("pointerleave", resetHero);
     schedule();
     return () => {
       cancelAnimationFrame(frame);
@@ -96,6 +118,8 @@ export function LandingMotion() {
       page.removeEventListener("focusin", schedule);
       page.removeEventListener("focusout", schedule);
       motion.removeEventListener("change", schedule);
+      hero?.removeEventListener("pointermove", moveHero);
+      hero?.removeEventListener("pointerleave", resetHero);
       page.removeAttribute("data-scroll-motion");
       footer?.removeAttribute("data-scroll-motion");
     };
