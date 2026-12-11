@@ -253,7 +253,7 @@ html:not([data-motion="off"]) body:has(> .site-header) .site-footer .btn--primar
   [data-landing-motion][data-scroll-motion] .hero-line + .hero-line { transform: translateY(calc(var(--hero-travel, 0) * -6svh)); }
   [data-landing-motion][data-scroll-motion] .hero-line > span { display: block; animation: pane-type-in 780ms cubic-bezier(.22, 1, .36, 1) both; }
   [data-landing-motion][data-scroll-motion] .hero-line + .hero-line > span { animation-delay: 105ms; }
-  body:has(.pane-intro[data-ready="false"]) [data-landing-motion] .hero-line > span { animation-play-state: paused; }
+  body:has(.pane-intro:not([data-revealing])) [data-landing-motion] .hero-line > span { animation-play-state: paused; }
   [data-landing-motion][data-scroll-motion] .hero-canvas-mark { transform: translateY(calc(var(--hero-travel, 0) * 1.8svh)) rotate(calc(var(--hero-travel, 0) * 9deg)); }
   [data-landing-motion][data-scroll-motion] .hero-description { transform: translateY(calc(var(--hero-travel, 0) * -1.4svh)); }
   [data-landing-motion][data-scroll-motion] .hero-copy:not(:focus-within) { opacity: calc(1 - var(--hero-release, 0) * .46); }
@@ -359,7 +359,7 @@ html:not([data-motion="off"]) body:has(> .site-header) .site-footer .btn--primar
       padding 420ms cubic-bezier(.22, 1, .36, 1), border-radius 420ms cubic-bezier(.22, 1, .36, 1),
       box-shadow 320ms ease;
   }
-  html:not([data-motion="off"]) body:not(:has(> .pane-intro)) .site-header-inner {
+  html:not([data-motion="off"]) body:not(:has(> .pane-intro:not([data-revealing]))) .site-header-inner {
     animation: home-nav-enter 460ms cubic-bezier(.22, 1, .36, 1) both;
   }
   @media (max-width: 720px) {

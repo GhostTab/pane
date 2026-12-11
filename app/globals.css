@@ -88,23 +88,36 @@ button:disabled { cursor: default; opacity: .46; }
 .plain-button { border: 0; padding: 0; background: transparent; min-height: 44px; color: var(--muted); font-weight: 550; }
 .plain-button:hover { color: var(--ink); }
 .form-error { color: #a12438; font-size: 14px; line-height: 1.45; }
-.pane-intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #0c101b; color: #f5f6fa; }
-.pane-intro-lockup { display: grid; justify-items: center; gap: 12px; font-size: 27px; font-weight: 650; letter-spacing: -.04em; }
-.pane-intro[data-ready="true"] { animation: pane-intro-out 1ms both; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .pane-intro[data-ready="true"] { animation-duration: 3s; animation-timing-function: ease-in-out; }
-  html:not([data-motion="off"]) .pane-intro .pane-mark-tiles rect { animation: pane-canvas-tile 1150ms cubic-bezier(.2, .75, .25, 1) both; }
-  html:not([data-motion="off"]) .pane-intro .pane-mark-frame { animation: pane-canvas-frame 560ms 580ms ease-out both; }
-  html:not([data-motion="off"]) .pane-intro .pane-mark-handles rect { animation: pane-canvas-tile 440ms 850ms ease-out both; }
-  .pane-intro :is(.pane-mark-tiles, .pane-mark-handles) rect:nth-child(1) { --canvas-x: -5px; --canvas-y: -5px; }
-  .pane-intro :is(.pane-mark-tiles, .pane-mark-handles) rect:nth-child(2) { --canvas-x: 5px; --canvas-y: -5px; }
-  .pane-intro :is(.pane-mark-tiles, .pane-mark-handles) rect:nth-child(3) { --canvas-x: -5px; --canvas-y: 5px; }
-  .pane-intro :is(.pane-mark-tiles, .pane-mark-handles) rect:nth-child(4) { --canvas-x: 5px; --canvas-y: 5px; }
-  .pane-intro .pane-mark-frame { transform-origin: center; transform-box: fill-box; }
+.pane-intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: clip; background: #101624; color: #fff; }
+.pane-intro-word {
+  font-size: clamp(30px, 5.4vmin, 58px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  line-height: 1;
+  transform: scaleX(.54) scaleY(1.38);
 }
-@keyframes pane-intro-out { 0%, 66.6667% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
-@keyframes pane-canvas-tile { from { translate: var(--canvas-x) var(--canvas-y); opacity: .24; } to { translate: 0 0; opacity: 1; } }
-@keyframes pane-canvas-frame { from { scale: .78; opacity: 0; } to { scale: 1; opacity: 1; } }
+.pane-intro[data-ready="true"] { animation: pane-intro-out 1ms both; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .pane-intro[data-ready="true"] {
+    animation: pane-intro-out 3s linear both;
+  }
+  html:not([data-motion="off"]) .pane-intro[data-ready="true"] .pane-intro-word {
+    animation: pane-intro-word-out 960ms 2040ms cubic-bezier(.52, .05, .2, 1) both;
+  }
+}
+
+@keyframes pane-intro-out {
+  0%, 66.667% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@keyframes pane-intro-word-out {
+  from { transform: scaleX(.54) scaleY(1.38); opacity: 1; }
+  55% { opacity: 1; }
+  to { transform: scaleX(5.2) scaleY(11); opacity: 0; }
+}
 
 .route-loading { display: grid; place-items: center; min-height: 100svh; background: #faf8f2; }
 .route-loading-indicator { display: grid; place-items: center; }
