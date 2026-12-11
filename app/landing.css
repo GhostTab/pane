@@ -49,8 +49,9 @@ body:has(> .site-header) .landing-stage .stage-motion-toggle { position: absolut
 
 body:has(> .site-header) .section { min-height: var(--screen); padding: clamp(65px, 10vh, 100px) 0; display: grid; align-items: center; }
 body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 555; letter-spacing: -.054em; line-height: 1.02; }
-.gallery-section { background: #fff; border-top: 1px solid #e6eaf2; }
-.gallery-status { color: var(--muted); font-size: 14px; }
+.gallery-section { background: var(--landing-cosmic); color: var(--landing-canvas); }
+.gallery-section .section-lead > p { color: inherit; }
+.gallery-status { color: inherit; font-size: 14px; }
 .section-lead { align-items: start; margin-bottom: 42px; }
 .section-lead > h2 { grid-column: span 6; font-size: clamp(38px, 4.45vw, 64px); text-wrap: balance; }
 .section-lead > p { grid-column: span 6; color: var(--muted); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
@@ -65,15 +66,15 @@ body:has(> .site-header) h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 55
 
 
 
-.workflow-section { background: var(--landing-cosmic); color: var(--landing-canvas); }
+.workflow-section { background: var(--landing-canvas); color: var(--landing-ink); }
 .workflow-section h2 { margin-bottom: 45px; }
 .workflow-grid { align-items: center; }
 .workflow-grid > :first-child { grid-column: span 6; padding-right: clamp(0px, 4vw, 56px); }
 .workflow-steps { margin: 0 0 24px; padding: 0; list-style: none; display: grid; }
-.workflow-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid rgb(255 255 255 / 26%); }
+.workflow-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid #e6eaf2; }
 .workflow-icon { width: 42px; height: 42px; border-radius: 12px; background: #ffffff; color: #273a78; display: grid; place-items: center; }
 .workflow-steps h3 { font-size: 18px; font-weight: 650; letter-spacing: -.024em; margin-bottom: 5px; }
-.workflow-steps p { color: #fff; font-size: 15px; line-height: 1.45; }
+.workflow-steps p { color: var(--muted); font-size: 15px; line-height: 1.45; }
 .workflow-stage { grid-column: span 6; border-radius: 20px; background: #dfe8fa; padding: clamp(15px, 4vw, 48px); }
 .workflow-window { color: var(--landing-ink); box-shadow: 0 20px 32px #101a3529; }
 .workflow-bar { height: 43px; display: flex; align-items: center; gap: 7px; padding: 0 11px; font-size: 13px; font-weight: 650; border-bottom: 1px solid var(--line); }
@@ -266,7 +267,7 @@ html:not([data-motion="off"]) body:has(> .site-header) .site-footer .btn--primar
   }
   [data-landing-motion][data-scroll-motion] .gallery-sequence:has(.published-carousel) {
     background: radial-gradient(ellipse at 50% calc(38% + var(--gallery-assembly, 1) * 16%),
-      #dce5f5 calc(8% + var(--gallery-assembly, 1) * 12%), transparent 68%);
+      rgb(255 255 255 / 14%) calc(8% + var(--gallery-assembly, 1) * 12%), transparent 68%);
   }
   [data-landing-motion][data-scroll-motion] .published-carousel-stage {
     opacity: calc(.48 + var(--gallery-assembly, 1) * .52 - var(--gallery-exit, 0) * .24);
